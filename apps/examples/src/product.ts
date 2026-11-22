@@ -242,7 +242,31 @@ export function createProduct({
     events(since = 0) {
       return events.filter((e) => e.at > since)
     },
+
+    /** Everything the product knows, for runtimes that keep state outside memory. */
+    snapshot(): ProductSnapshot {
+      return structuredClone({
+        accounts: [...accounts.values()],
+        claimed: [...claimed.entries()],
+        events,
+      })
+    },
+
+    load(saved: ProductSnapshot) {
+      accounts.clear()
+      claimed.clear()
+      events.length = 0
+      for (const account of structuredClone(saved.accounts)) accounts.set(account.apiKey, account)
+      for (const [identifier, apiKey] of saved.claimed) claimed.set(identifier, apiKey)
+      events.push(...structuredClone(saved.events))
+    },
   }
+}
+
+export interface ProductSnapshot {
+  accounts: Account[]
+  claimed: [string, string][]
+  events: ProductEvent[]
 }
 
 export type Product = ReturnType<typeof createProduct>

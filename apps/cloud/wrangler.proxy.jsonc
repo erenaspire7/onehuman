@@ -1,0 +1,23 @@
+// One small Worker per demo platform and one for the dashboard, each on its own workers.dev
+// origin, passing requests to the main Worker. Deploy each with --env.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "onehuman-proxy",
+  "main": "src/proxy.ts",
+  "compatibility_date": "2026-11-01",
+  "env": {
+    "nimbus": {
+      "name": "onehuman-nimbus",
+      "services": [{ "binding": "MAIN", "service": "onehuman" }],
+    },
+    "quill": {
+      "name": "onehuman-quill",
+      "services": [{ "binding": "MAIN", "service": "onehuman" }],
+    },
+    "atlas": {
+      "name": "onehuman-atlas",
+      "services": [{ "binding": "MAIN", "service": "onehuman" }],
+    },
+    "demo": { "name": "onehuman-demo", "services": [{ "binding": "MAIN", "service": "onehuman" }] },
+  },
+}

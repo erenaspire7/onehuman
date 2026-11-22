@@ -24,6 +24,9 @@
   },
   "exports": {
     "./testing": "./test/fakes.ts",
-    "./app": "./src/http.ts"
+    "./app": "./src/http.ts",
+    "./build": "./src/build.ts",
+    "./config": "./src/config.ts",
+    "./store": "./src/store.ts"
   }
 }

@@ -1,0 +1,142 @@
+// Everything with state lives in one Durable Object: the verifier, the three demo platforms, the
+// dashboard and the hosted connectors. One instance keeps every request consistent, which is all
+// a demo needs, and lets the apps call each other in-process instead of over the network.
+// State is saved after each request, so it survives the object being evicted.
+import { DurableObject } from 'cloudflare:workers'
+import type { NetworkName } from '@onehuman/chain'
+import { createDashboardApp } from '@onehuman/examples/dashboard'
+import { createProductApp } from '@onehuman/examples/http'
+import { createProduct, type Product, type ProductSnapshot } from '@onehuman/examples/product'
+import { buildApp } from '@onehuman/verifier/build'
+import { readConfig } from '@onehuman/verifier/config'
+import { createMemoryStore, type StoreSnapshot } from '@onehuman/verifier/store'
+import { createOneHumanClient } from '@onehuman/sdk'
+import dashboardPage from '../../examples/public/dashboard.html'
+import { createConnector, type Connection } from './connector.ts'
+import { demoPlatforms, type Env } from './env.ts'
+
+type App = { fetch: (request: Request) => Response | Promise<Response> }
+
+/** How often the dashboard may check pending approvals (it polls about every second). */
+const REFRESH_EVERY_MS = 2000
+
+export class World extends DurableObject<Env> {
+  private ready: Promise<{ route: (origin: string, path: string) => App | null }>
+  private save: () => Promise<void> = async () => {}
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
+    this.ready = this.build()
+    void ctx.blockConcurrencyWhile(async () => {
+      await this.ready
+    })
+  }
+
+  private async build() {
+    const env = this.env
+    const storage = this.ctx.storage
+    const web = env.WEB_ORIGIN.replace(/\/$/, '')
+    const demo = env.DEMO_ORIGIN.replace(/\/$/, '')
+    const platforms = demoPlatforms(env)
+
+    const apps = new Map<string, App>()
+    // Calls to our own origins stay inside this object; anything else goes out to the network.
+    const localFetch: typeof fetch = async (input, init) => {
+      const request = new Request(input, init)
+      const app = route(new URL(request.url).origin, new URL(request.url).pathname)
+      return app ? app.fetch(request) : fetch(request)
+    }
+
+    // ---- The verifier ----
+    const store = createMemoryStore()
+    const saved = await storage.get<StoreSnapshot>('verifier')
+    if (saved) store.load(saved)
+    const verifier = await buildApp(readConfig(env as unknown as Record<string, string>), store)
+
+    // ---- The demo platforms ----
+    const products: Product[] = []
+    for (const p of platforms) {
+      const product = createProduct({
+        id: p.id,
+        name: p.name,
+        onehuman: createOneHumanClient({
+          baseUrl: web,
+          apiKey: p.apiKey,
+          platformId: p.id,
+          fetch: localFetch,
+        }),
+      })
+      const snapshot = await storage.get<ProductSnapshot>(`product:${p.id}`)
+      if (snapshot) product.load(snapshot)
+      products.push(product)
+      apps.set(
+        p.origin,
+        createProductApp(product, { origin: p.origin, onehumanWeb: web, onehumanApi: web }),
+      )
+    }
+
+    let lastRefresh = 0
+    apps.set(
+      demo,
+      createDashboardApp(products, {
+        page: () => dashboardPage,
+        webUrl: web,
+        beforeUpdate: async () => {
+          if (Date.now() - lastRefresh < REFRESH_EVERY_MS) return
+          lastRefresh = Date.now()
+          await Promise.all(products.map((p) => p.refreshPending().catch(() => {})))
+        },
+      }),
+    )
+
+    // ---- The hosted connectors ----
+    const connections = new Map<string, Connection>(
+      (await storage.get<Connection[]>('connections'))?.map((c) => [c.id, c]) ?? [],
+    )
+    const connector = createConnector({
+      connections,
+      webOrigin: web,
+      network: (env.NETWORK ?? 'testnet') as NetworkName,
+      platforms: Object.fromEntries(platforms.map((p) => [p.name, p.origin])),
+      fetch: localFetch,
+    })
+
+    function route(origin: string, path: string): App | null {
+      if (origin === web) {
+        return path === '/mcp' || path.startsWith('/mcp/') || path.startsWith('/v1/connect')
+          ? connector
+          : verifier
+      }
+      return apps.get(origin) ?? null
+    }
+
+    // Writes only what changed since the last save.
+    const written = new Map<string, string>()
+    const put = async (key: string, value: unknown) => {
+      const json = JSON.stringify(value)
+      if (written.get(key) === json) return
+      await storage.put(key, value)
+      written.set(key, json)
+    }
+    this.save = async () => {
+      await put('verifier', store.snapshot())
+      for (const product of products) await put(`product:${product.id}`, product.snapshot())
+      await put('connections', [...connections.values()])
+    }
+    await this.save()
+
+    return { route }
+  }
+
+  override async fetch(request: Request): Promise<Response> {
+    const { route } = await this.ready
+    const url = new URL(request.url)
+    const app = route(url.origin, url.pathname)
+    if (!app) return new Response('Not found', { status: 404 })
+    try {
+      return await app.fetch(request)
+    } finally {
+      await this.save()
+    }
+  }
+}

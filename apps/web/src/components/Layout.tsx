@@ -55,7 +55,10 @@ export function Layout() {
             OneHuman
           </Link>
           <div className="nav-links">
-            <NavLink to="/agents">For agents</NavLink>
+            <NavLink to="/connect">Add to your assistant</NavLink>
+            <NavLink to="/agents" className="optional">
+              For agents
+            </NavLink>
             <NavLink to="/platforms" className="optional">
               For platforms
             </NavLink>

@@ -24,6 +24,9 @@
   },
   "exports": {
     "./product": "./src/product.ts",
-    "./http": "./src/http.ts"
+    "./http": "./src/http.ts",
+    "./dashboard": "./src/dashboard.ts",
+    "./site": "./src/site.ts",
+    "./dashboard.html": "./public/dashboard.html"
   }
 }

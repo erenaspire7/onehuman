@@ -27,5 +27,10 @@
     "@onehuman/core": "workspace:*",
     "@onehuman/sdk": "workspace:*",
     "zod": "^3.25.76"
+  },
+  "exports": {
+    "./tools": "./src/tools.ts",
+    "./trials": "./src/trials.ts",
+    "./identity": "./src/agent-identity.ts"
   }
 }

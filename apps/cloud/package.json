@@ -1,0 +1,32 @@
+{
+  "name": "@onehuman/cloud",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OneHuman on Cloudflare: the site, the API, the hosted connector for ChatGPT and Claude, and the demo platforms.",
+  "type": "module",
+  "scripts": {
+    "wasm": "tsx scripts/copy-wasm.ts",
+    "dev": "tsx scripts/copy-wasm.ts && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "deploy": "tsx scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261106.1",
+    "@onehuman/config": "workspace:*",
+    "wrangler": "4.159.0"
+  },
+  "dependencies": {
+    "@concordium/rust-bindings": "4.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@onehuman/agent-mcp": "workspace:*",
+    "@onehuman/chain": "workspace:*",
+    "@onehuman/core": "workspace:*",
+    "@onehuman/examples": "workspace:*",
+    "@onehuman/sdk": "workspace:*",
+    "@onehuman/verifier": "workspace:*",
+    "hono": "^4.13.20",
+    "zod": "^3.25.76"
+  }
+}

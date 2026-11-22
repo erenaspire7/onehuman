@@ -1,0 +1,5 @@
+src/wasm/dapp/
+src/wasm/wallet/
+.wrangler/
+.dev.vars
+.cloud-secrets.json

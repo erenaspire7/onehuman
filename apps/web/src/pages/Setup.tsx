@@ -2,6 +2,8 @@
 // so platforms can tell the real agent from anyone claiming to be it. Two modes:
 //   ?agent=<id>&key&sig   an existing agent gets its key linked
 //   ?owner=<account>&key&sig   a brand-new agent is registered with its key already linked
+//   ?connect=<token>   a hosted connector (ChatGPT, the Claude app): connect the wallet first,
+//                      then OneHuman signs for the account and it continues as a new agent
 import {
   createRegistryClient,
   ED25519_KEY_NAMESPACE,
@@ -9,7 +11,7 @@ import {
   type RegistryContracts,
 } from '@onehuman/chain/registry'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Masthead } from '../components/Layout.tsx'
 import { api, shortAccount } from '../lib/api.ts'
 import {
@@ -29,8 +31,83 @@ type Status = {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** A hosted connector's setup link: connect the wallet, so OneHuman knows which account to sign for. */
+function ConnectWallet({ token }: { token: string }) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [needsWallet, setNeedsWallet] = useState(false)
+
+  const start = async () => {
+    setBusy(true)
+    setError(null)
+    setNeedsWallet(false)
+    try {
+      const account = await selectedAccount()
+      if (!account) throw new Error('Select an account in your wallet and try again.')
+      const { link } = await api.connectOwner(token, account)
+      const next = new URL(link)
+      navigate(`${next.pathname}${next.search}`, { replace: true })
+    } catch (e) {
+      if (e instanceof WalletError && e.code === 'no_wallet') setNeedsWallet(true)
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main>
+      <Masthead
+        title="Vouch for your assistant."
+        lead="Once, from your Concordium Wallet. Afterwards your assistant gets the bigger trials on every platform that uses OneHuman, without asking you again."
+      />
+      <div className="container screen screen-grid">
+        <article className="well panel" aria-label="Connect your wallet">
+          <ol className="steps-list">
+            <li>
+              <div>
+                <strong>Connect your wallet</strong>
+                <p>Choose the account that will stand behind your assistant.</p>
+              </div>
+              <button className="btn btn--primary" onClick={start} disabled={busy} aria-busy={busy}>
+                {busy ? 'Waiting for wallet' : 'Connect wallet'}
+              </button>
+            </li>
+          </ol>
+          {error && (
+            <div className="notice error" role="alert">
+              <strong>That didn’t go through</strong>
+              <span>
+                {error}{' '}
+                {needsWallet && (
+                  <a href={WALLET_INSTALL_URL} target="_blank" rel="noreferrer">
+                    Get the Concordium Wallet
+                  </a>
+                )}
+              </span>
+            </div>
+          )}
+        </article>
+        <aside className="screen-aside">
+          <h2>What happens next</h2>
+          <p>
+            Two transactions register your assistant in the Concordium Agent Registry, with a key
+            only OneHuman holds for it. Nothing about your identity is shared yet.
+          </p>
+          <p>
+            The first time a platform offers the bigger trial, you approve once with your Concordium
+            ID. Each platform only ever learns its own code for you.
+          </p>
+        </aside>
+      </div>
+    </main>
+  )
+}
+
 export function Setup() {
   const [params] = useSearchParams()
+  const connectToken = params.get('connect') ?? ''
   const agentParam = params.get('agent') ?? ''
   const ownerParam = params.get('owner') ?? ''
   const isNew = !agentParam
@@ -130,6 +207,10 @@ export function Setup() {
   }
 
   const done = status?.registered && status.linked
+
+  if (!valid && /^[0-9a-f]{32}$/.test(connectToken) && !ownerParam) {
+    return <ConnectWallet token={connectToken} />
+  }
 
   if (!valid) {
     return (
@@ -236,7 +317,9 @@ export function Setup() {
               <span className="readout live">{isNew ? 'agent registered' : 'key linked'}</span>
               <strong>platforms can now recognise agent #{status.agentId}</strong>
               <small className="muted">
-                {isNew ? (
+                {connectToken ? (
+                  'Go back to your chat and ask your assistant to try again.'
+                ) : isNew ? (
                   <>
                     Start your agent with{' '}
                     <span className="readout">AGENT_TOKEN_ID={status.agentId}</span>

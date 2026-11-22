@@ -862,6 +862,32 @@ pre.code {
   min-height: 420px;
 }
 
+/* ---------- Connect ---------- */
+.connector-url {
+  display: block;
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-night-2);
+  color: var(--color-code);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.connect-app {
+  display: grid;
+  gap: var(--space-sm);
+}
+.connect-app h2 {
+  font-size: var(--text-xl);
+}
+.connect-app ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-ink-2);
+}
+
 /* ---------- Savings ---------- */
 .sliders {
   display: grid;

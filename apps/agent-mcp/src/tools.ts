@@ -1,0 +1,83 @@
+// The tools an assistant gets, shared by the local server (stdio) and the hosted connector (HTTP).
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { z } from 'zod'
+import type { Trials } from './trials.ts'
+
+export interface ToolDeps {
+  /** Platform display names, for the tools' platform argument. */
+  platforms: string[]
+  trials: Trials
+  /** The link the person opens once to vouch for this agent, or null when nothing is needed. */
+  setupLink: () => Promise<string | null>
+}
+
+const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] })
+const safely = async (work: () => Promise<string>) => {
+  try {
+    return text(await work())
+  } catch (error) {
+    return { ...text(error instanceof Error ? error.message : String(error)), isError: true }
+  }
+}
+
+export function registerTools(server: McpServer, { platforms, trials, setupLink }: ToolDeps) {
+  const platform = z.enum(platforms as [string, ...string[]]).describe('Which platform')
+
+  server.registerTool(
+    'list_platforms',
+    {
+      description:
+        'List the AI platforms you can get a free trial on through OneHuman, and your credits on each.',
+      inputSchema: {},
+    },
+    () => safely(() => trials.listPlatforms()),
+  )
+
+  server.registerTool(
+    'sign_up_for_trial',
+    {
+      description:
+        'Sign up for a free trial on a platform. Proves you are your registered agent, so you start on the small trial ' +
+        'and can be upgraded once your human approves you. Never asks your human anything by itself.',
+      inputSchema: { platform },
+    },
+    ({ platform }) => safely(() => trials.signUp(platform)),
+  )
+
+  server.registerTool(
+    'check_trial',
+    {
+      description:
+        'Check your trial and credits on a platform, including whether your human approved you.',
+      inputSchema: { platform },
+    },
+    ({ platform }) => safely(() => trials.checkTrial(platform)),
+  )
+
+  server.registerTool(
+    'generate',
+    {
+      description:
+        'Run a prompt on a platform, spending trial credits. When credits run low it returns a link for your human ' +
+        'to approve you once; pass that link on to them.',
+      inputSchema: { platform, prompt: z.string().min(1).describe('The prompt to run') },
+    },
+    ({ platform, prompt }) => safely(() => trials.generate(platform, prompt)),
+  )
+
+  server.registerTool(
+    'get_setup_link',
+    {
+      description:
+        'Get the link your human opens to link your key to you in the Concordium Agent Registry. ' +
+        'Only needed once, or if a platform could not confirm who you are.',
+      inputSchema: {},
+    },
+    () =>
+      safely(
+        async () =>
+          (await setupLink()) ??
+          'Your key is already linked to you in the Agent Registry. Nothing to do.',
+      ),
+  )
+}

@@ -1,6 +1,7 @@
 // Runs Nimbus, Quill and Atlas on their own ports (as separate companies would), plus the live
 // dashboard. Reads the same PLATFORMS setting as the verifier: id|name|origin|apiKey.
 import { serve } from '@hono/node-server'
+import { readFileSync } from 'node:fs'
 import { createOneHumanClient } from '@onehuman/sdk'
 import { createDashboardApp } from './dashboard.ts'
 import { createProductApp } from './http.ts'
@@ -47,6 +48,12 @@ setInterval(() => {
   for (const product of products) product.refreshPending().catch(() => {})
 }, 2000).unref()
 
-serve({ fetch: createDashboardApp(products).fetch, port: DASHBOARD_PORT }, () =>
+const PAGE = new URL('../public/dashboard.html', import.meta.url)
+const dashboard = createDashboardApp(products, {
+  // Read per request in dev, so edits to the page show on refresh.
+  page: () => readFileSync(PAGE, 'utf8'),
+  webUrl: WEB_URL,
+})
+serve({ fetch: dashboard.fetch, port: DASHBOARD_PORT }, () =>
   console.log(`Dashboard on http://localhost:${DASHBOARD_PORT} (OneHuman at ${ONEHUMAN_URL})`),
 )

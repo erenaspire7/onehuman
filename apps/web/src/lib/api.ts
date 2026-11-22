@@ -64,6 +64,13 @@ export const api = {
   approval: (id: string) => call<Approval>('GET', `/v1/approvals/${encodeURIComponent(id)}`),
   request: (id: string) =>
     call<{ request: unknown }>('POST', `/v1/approvals/${encodeURIComponent(id)}/request`),
+  /** Hosted connectors: sign the new agent's registration for this account. */
+  connectOwner: (token: string, ownerAccount: string) =>
+    call<{ link: string }>('POST', `/v1/connect/${encodeURIComponent(token)}/owner`, {
+      ownerAccount,
+    }),
+  /** A new private connector link for ChatGPT or the Claude app. */
+  createConnector: () => call<{ url: string }>('POST', '/v1/connect'),
   submit: (id: string, presentation: unknown) =>
     call<Approval>('POST', `/v1/approvals/${encodeURIComponent(id)}/presentation`, {
       presentation,

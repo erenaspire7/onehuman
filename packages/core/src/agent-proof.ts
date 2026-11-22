@@ -51,8 +51,12 @@ export interface AgentKey {
   exportPrivateKey(): Promise<Uint8Array>
 }
 
+// Casts keep this typing under both the DOM's and Cloudflare Workers' Web Crypto definitions.
+const exportBytes = async (format: 'raw' | 'pkcs8', key: CryptoKey) =>
+  new Uint8Array((await crypto.subtle.exportKey(format, key)) as ArrayBuffer)
+
 async function fromKeyPair(privateKey: CryptoKey, publicKey: CryptoKey): Promise<AgentKey> {
-  const publicKeyHex = toHex(new Uint8Array(await crypto.subtle.exportKey('raw', publicKey)))
+  const publicKeyHex = toHex(await exportBytes('raw', publicKey))
   return {
     publicKeyHex,
     async sign(message) {
@@ -62,7 +66,7 @@ async function fromKeyPair(privateKey: CryptoKey, publicKey: CryptoKey): Promise
       return toHex(new Uint8Array(await crypto.subtle.sign('Ed25519', privateKey, bytes)))
     },
     async exportPrivateKey() {
-      return new Uint8Array(await crypto.subtle.exportKey('pkcs8', privateKey))
+      return exportBytes('pkcs8', privateKey)
     },
   }
 }
@@ -78,7 +82,7 @@ export async function generateAgentKey(): Promise<AgentKey> {
 export async function importAgentKey(pkcs8: Uint8Array<ArrayBuffer>): Promise<AgentKey> {
   const privateKey = await crypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', true, ['sign'])
   // Web Crypto can't derive the public half directly, so take it from the JWK form.
-  const jwk = await crypto.subtle.exportKey('jwk', privateKey)
+  const jwk = (await crypto.subtle.exportKey('jwk', privateKey)) as JsonWebKey
   const publicKey = await crypto.subtle.importKey(
     'jwk',
     { kty: 'OKP', crv: 'Ed25519', x: jwk.x },

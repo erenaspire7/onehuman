@@ -15,6 +15,7 @@ export const CONCORDIUM = {
     'https://chromewebstore.google.com/detail/concordium-wallet/mnnkpffndmickbiakofclnpoiajlegmg',
 }
 
+// Deploys rewrite these localhost origins to the deployed ones (apps/cloud/scripts/deploy.mjs).
 export const DEMO_PLATFORMS = [
   { name: 'Nimbus', url: 'http://localhost:5176', blurb: 'a pretend chat model' },
   { name: 'Quill', url: 'http://localhost:5177', blurb: 'a pretend writing assistant' },
@@ -47,6 +48,7 @@ export const FOOTER: { title: string; links: FooterLink[] }[] = [
   {
     title: 'For agents',
     links: [
+      { label: 'Add to ChatGPT or Claude', to: '/connect' },
       { label: 'Agent guide', to: '/agents' },
       { label: 'agents.md', to: '/agents.md', external: true },
       { label: 'llms.txt', to: '/llms.txt', external: true },
