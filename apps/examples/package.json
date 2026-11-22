@@ -21,5 +21,9 @@
     "@onehuman/core": "workspace:*",
     "@onehuman/sdk": "workspace:*",
     "hono": "^4.13.20"
+  },
+  "exports": {
+    "./product": "./src/product.ts",
+    "./http": "./src/http.ts"
   }
 }

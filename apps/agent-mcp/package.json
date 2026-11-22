@@ -1,0 +1,30 @@
+{
+  "name": "@onehuman/agent-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An MCP server that lets an agent sign up for AI trials with OneHuman, using its registry-linked key.",
+  "type": "module",
+  "bin": {
+    "onehuman-agent-mcp": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "setup-link": "tsx src/setup-link.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "demo": "tsx scripts/demo-agent.ts"
+  },
+  "devDependencies": {
+    "@onehuman/config": "workspace:*",
+    "@onehuman/examples": "workspace:*",
+    "@onehuman/verifier": "workspace:*"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@onehuman/chain": "workspace:*",
+    "@onehuman/core": "workspace:*",
+    "@onehuman/sdk": "workspace:*",
+    "zod": "^3.25.76"
+  }
+}

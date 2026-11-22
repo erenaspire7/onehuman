@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "onehuman-trials": {
+      "command": "pnpm",
+      "args": ["--silent", "--filter", "@onehuman/agent-mcp", "run", "start"],
+      "env": {
+        "AGENT_TOKEN_ID": "995"
+      }
+    }
+  }
+}

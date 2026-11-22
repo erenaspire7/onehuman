@@ -29,6 +29,13 @@ pnpm --filter @onehuman/examples run farm -- --bots 50 --spread 10
 pnpm --filter @onehuman/examples run farm -- --bots 10 --impersonate 995 --platform http://localhost:5178
 ```
 
+The agent side, as Claude Code sees it, is configured in `.mcp.json` (agent #995). To rehearse without Claude Code:
+
+```sh
+AGENT_TOKEN_ID=995 pnpm --filter @onehuman/agent-mcp run demo        # scripted agent over MCP
+AGENT_TOKEN_ID=995 pnpm --filter @onehuman/agent-mcp run setup-link  # the owner's link to link the agent's key
+```
+
 Use `pnpm run <script>` for these. `pnpm setup` is a built-in pnpm command that edits your shell profile.
 
 ## Develop
