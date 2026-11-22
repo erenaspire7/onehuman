@@ -1,0 +1,25 @@
+{
+  "name": "@onehuman/verifier",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The OneHuman API: platforms open sessions for agents, humans approve once with Concordium ID, passes upgrade agents everywhere else.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/node.ts",
+    "start": "tsx --env-file-if-exists=.env src/node.ts",
+    "env:init": "tsx src/init-env.ts",
+    "reset": "tsx --env-file-if-exists=.env src/reset.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@onehuman/config": "workspace:*"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "@onehuman/chain": "workspace:*",
+    "@onehuman/core": "workspace:*",
+    "hono": "^4.13.20"
+  }
+}

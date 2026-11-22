@@ -1,0 +1,301 @@
+// The OneHuman verifier, with no HTTP in it.
+//
+// 1. A platform asks for a challenge, and the agent signs it with its registry-linked key.
+// 2. The platform opens a session with the signature. If the agent's owner already approved it
+//    (a pass), the session is verified at once. Otherwise it waits for the owner's approval.
+// 3. The owner opens the approval, and their wallet proves their ID from the account that owns
+//    the agent. OneHuman turns the document into a code for this platform and keeps a pass.
+import type { PresentationFailure, ProofChecker, RegistryClient } from '@onehuman/chain'
+import {
+  createChallenge,
+  DEFAULT_PASS_POLICY,
+  newPass,
+  randomHex,
+  signupMessage,
+  usePass,
+  verifyAgentSignature,
+  type IdentityCodes,
+  type PassPolicy,
+} from '@onehuman/core'
+import type { Session, Store } from './store.ts'
+
+export interface Platform {
+  id: string
+  name: string
+}
+
+export type ErrorCode =
+  | 'challenge_invalid'
+  | 'agent_not_found'
+  | 'agent_inactive'
+  | 'agent_key_missing'
+  | 'agent_not_authenticated'
+  | 'session_not_found'
+  | 'session_closed'
+  | 'session_expired'
+  | 'request_not_issued'
+  | 'wrong_account'
+  | 'owner_changed'
+  | `proof_${PresentationFailure}`
+
+export class VerifierError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string = code,
+  ) {
+    super(message)
+  }
+}
+
+export interface VerifierDeps {
+  registry: Pick<RegistryClient, 'agent' | 'keyOwner'>
+  proofs: ProofChecker
+  codes: IdentityCodes
+  store: Store
+  /** Platform ids to display names. */
+  platforms: Map<string, Platform>
+  /** Where the human approves, such as http://localhost:5173/approve. The session id is appended. */
+  approvalUrl: string
+  /** The site the wallet request comes from. Must match the page that asks the wallet. */
+  resourceId: string
+  sessionTtlMs?: number
+  passPolicy?: PassPolicy
+  now?: () => number
+}
+
+/** What a platform sees: never the person, only their code for this platform. */
+export interface SessionView {
+  id: string
+  agentTokenId: string
+  status: Session['status']
+  verifiedBy: Session['verifiedBy']
+  identifier: string | null
+  approvalUrl: string | null
+  expiresAt: number
+}
+
+/** What the person approving sees. */
+export interface ApprovalView {
+  id: string
+  platform: Platform
+  agentTokenId: string
+  ownerAccount: string
+  status: Session['status']
+  expiresAt: number
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+export function createVerifier(deps: VerifierDeps) {
+  const now = deps.now ?? Date.now
+  const ttl = deps.sessionTtlMs ?? DAY
+  const policy = deps.passPolicy ?? DEFAULT_PASS_POLICY
+  const { store, registry } = deps
+
+  const platformOf = (id: string): Platform => deps.platforms.get(id) ?? { id, name: id }
+
+  async function load(id: string): Promise<Session> {
+    const session = await store.getSession(id)
+    if (!session) throw new VerifierError('session_not_found')
+    if (session.status === 'pending' && session.expiresAt <= now()) {
+      session.status = 'expired'
+      await store.putSession(session)
+    }
+    return session
+  }
+
+  function sessionView(s: Session): SessionView {
+    return {
+      id: s.id,
+      agentTokenId: s.agentTokenId,
+      status: s.status,
+      verifiedBy: s.verifiedBy,
+      identifier: s.identifier,
+      approvalUrl: s.status === 'pending' ? `${deps.approvalUrl}/${s.id}` : null,
+      expiresAt: s.expiresAt,
+    }
+  }
+
+  const anchoring = new Map<string, Promise<unknown>>()
+
+  async function anchorFor(session: Session): Promise<unknown> {
+    const nonce = randomHex(32)
+    const json = await deps.proofs.anchorRequest({
+      nonce,
+      connectionId: session.id,
+      resourceId: deps.resourceId,
+      purpose: `Approve agent #${session.agentTokenId} for a bigger trial on ${platformOf(session.platformId).name}`,
+    })
+    const latest = await load(session.id)
+    latest.request = { nonce, json }
+    await store.putSession(latest)
+    return json
+  }
+
+  function approvalView(s: Session): ApprovalView {
+    return {
+      id: s.id,
+      platform: platformOf(s.platformId),
+      agentTokenId: s.agentTokenId,
+      ownerAccount: s.ownerAccount,
+      status: s.status,
+      expiresAt: s.expiresAt,
+    }
+  }
+
+  /** Confirms the caller holds the key the agent's owner linked to it in the registry. */
+  async function authenticateAgent(input: {
+    platformId: string
+    agentTokenId: string
+    challenge: string
+    signature: string
+  }) {
+    // Take the challenge first, so a failed attempt still burns it.
+    const challenge = await store.takeChallenge(input.challenge)
+    if (!challenge || challenge.platformId !== input.platformId || challenge.expiresAt <= now()) {
+      throw new VerifierError('challenge_invalid')
+    }
+    const agent = await registry.agent(input.agentTokenId)
+    if (!agent) throw new VerifierError('agent_not_found')
+    if (!agent.active) throw new VerifierError('agent_inactive')
+    if (!agent.linkedKey) throw new VerifierError('agent_key_missing')
+
+    const message = signupMessage({
+      platformId: input.platformId,
+      agentTokenId: agent.tokenId,
+      challenge: input.challenge,
+    })
+    const signed = await verifyAgentSignature(
+      agent.linkedKey.publicKeyHex,
+      message,
+      input.signature,
+    )
+    // The key must also be registered to the same owner, which proves the owner controls it.
+    if (!signed || (await registry.keyOwner(agent.linkedKey)) !== agent.ownerAccount) {
+      throw new VerifierError('agent_not_authenticated')
+    }
+    return agent
+  }
+
+  return {
+    async createChallenge(platformId: string) {
+      const challenge = createChallenge(platformId, now())
+      await store.putChallenge(challenge)
+      return { challenge: challenge.challenge, expiresAt: challenge.expiresAt }
+    },
+
+    async openSession(
+      platformId: string,
+      input: { agentTokenId: string; challenge: string; signature: string },
+    ): Promise<SessionView> {
+      const agent = await authenticateAgent({ platformId, ...input })
+      const at = now()
+      const session: Session = {
+        id: crypto.randomUUID(),
+        platformId,
+        agentTokenId: agent.tokenId,
+        ownerAccount: agent.ownerAccount,
+        status: 'pending',
+        verifiedBy: null,
+        identifier: null,
+        createdAt: at,
+        expiresAt: at + ttl,
+        request: null,
+      }
+
+      const pass = await store.getPass(agent.tokenId)
+      if (pass) {
+        const decision = usePass(
+          pass,
+          { ownerAccount: agent.ownerAccount, platformId, now: at },
+          policy,
+        )
+        if (decision.ok) {
+          await store.putPass(decision.pass)
+          session.status = 'verified'
+          session.verifiedBy = 'pass'
+          session.identifier = await deps.codes.platformIdentifier(platformId, pass.personCode)
+        } else if (decision.reason === 'owner_changed') {
+          // The approval was for the previous owner. The new owner must approve for themselves.
+          await store.deletePass(agent.tokenId)
+        }
+      }
+      await store.putSession(session)
+      return sessionView(session)
+    },
+
+    async getSession(platformId: string, id: string): Promise<SessionView> {
+      const session = await load(id)
+      // Platforms can only see their own sessions; don't reveal that others exist.
+      if (session.platformId !== platformId) throw new VerifierError('session_not_found')
+      return sessionView(session)
+    },
+
+    async approvalView(id: string): Promise<ApprovalView> {
+      return approvalView(await load(id))
+    },
+
+    /** Anchors the wallet request for this approval, once, and returns it for the wallet. */
+    async issueRequest(id: string): Promise<unknown> {
+      const session = await load(id)
+      if (session.status === 'expired') throw new VerifierError('session_expired')
+      if (session.status !== 'pending') throw new VerifierError('session_closed')
+      if (session.request) return session.request.json
+
+      // Anchoring costs a transaction, so concurrent calls share the one in flight.
+      let pending = anchoring.get(id)
+      if (!pending) {
+        pending = anchorFor(session).finally(() => anchoring.delete(id))
+        anchoring.set(id, pending)
+      }
+      return pending
+    },
+
+    async submitPresentation(id: string, presentation: unknown): Promise<ApprovalView> {
+      const session = await load(id)
+      if (session.status === 'expired') throw new VerifierError('session_expired')
+      if (session.status !== 'pending') throw new VerifierError('session_closed')
+      if (!session.request) throw new VerifierError('request_not_issued')
+
+      const result = await deps.proofs.checkPresentation(presentation, {
+        nonce: session.request.nonce,
+        connectionId: session.id,
+        resourceId: deps.resourceId,
+        purpose: '',
+      })
+      if (!result.ok) throw new VerifierError(`proof_${result.reason}`, result.detail)
+      if (result.account !== session.ownerAccount) {
+        throw new VerifierError(
+          'wrong_account',
+          'The proof came from an account that does not own this agent.',
+        )
+      }
+      // The agent may have changed hands since the session opened.
+      const agent = await registry.agent(session.agentTokenId)
+      if (agent?.ownerAccount !== session.ownerAccount) throw new VerifierError('owner_changed')
+
+      const personCode = await deps.codes.personCode(result.document)
+      const at = now()
+      const decision = usePass(
+        newPass(session.agentTokenId, session.ownerAccount, personCode, at),
+        { ownerAccount: session.ownerAccount, platformId: session.platformId, now: at },
+        policy,
+      )
+      if (decision.ok) await store.putPass(decision.pass)
+
+      session.status = 'verified'
+      session.verifiedBy = 'approval'
+      session.identifier = await deps.codes.platformIdentifier(session.platformId, personCode)
+      session.request = null
+      await store.putSession(session)
+      return approvalView(session)
+    },
+
+    /** Withdraws an agent's approval, so its owner must approve again. */
+    async revokePass(agentTokenId: string): Promise<boolean> {
+      return store.deletePass(agentTokenId)
+    },
+  }
+}
+
+export type Verifier = ReturnType<typeof createVerifier>

@@ -12,6 +12,17 @@ The no-card way in for AI agents. A person verifies once with Concordium ID, and
 
 More apps and packages land as they're built: the website, the verifier API, example platforms, the agent's MCP server, and the demo video.
 
+## Run the verifier locally
+
+```sh
+pnpm --filter @onehuman/verifier run env:init   # writes apps/verifier/.env with fresh secrets
+# add a testnet ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY to that file
+pnpm --filter @onehuman/verifier run dev        # http://localhost:8787
+pnpm --filter @onehuman/verifier run reset 995  # withdraw an agent's approval before a demo take
+```
+
+Use `pnpm run <script>` for these. `pnpm setup` is a built-in pnpm command that edits your shell profile.
+
 ## Develop
 
 ```sh
