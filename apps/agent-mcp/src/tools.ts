@@ -22,12 +22,16 @@ const safely = async (work: () => Promise<string>) => {
 
 export function registerTools(server: McpServer, { platforms, trials, setupLink }: ToolDeps) {
   const platform = z.enum(platforms as [string, ...string[]]).describe('Which platform')
+  // Named in the descriptions, so an assistant asked to "sign me up for Nimbus" finds these tools.
+  const names =
+    platforms.length > 1
+      ? `${platforms.slice(0, -1).join(', ')} or ${platforms.at(-1)}`
+      : platforms[0]
 
   server.registerTool(
     'list_platforms',
     {
-      description:
-        'List the AI platforms you can get a free trial on through OneHuman, and your credits on each.',
+      description: `List the AI platforms (${names}) where OneHuman gets you a free trial, and your credits on each.`,
       inputSchema: {},
     },
     () => safely(() => trials.listPlatforms()),
@@ -37,7 +41,8 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     'sign_up_for_trial',
     {
       description:
-        'Sign up for a free trial on a platform. Proves you are your registered agent, so you start on the small trial ' +
+        `Sign up for a free trial on ${names} through OneHuman. Use this whenever you are asked to sign up for one of them. ` +
+        'Proves you are your registered agent, so you start on the small trial ' +
         'and can be upgraded once your human approves you. Never asks your human anything by itself.',
       inputSchema: { platform },
     },
@@ -47,8 +52,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
   server.registerTool(
     'check_trial',
     {
-      description:
-        'Check your trial and credits on a platform, including whether your human approved you.',
+      description: `Check your trial and credits on ${names}, including whether your human approved you.`,
       inputSchema: { platform },
     },
     ({ platform }) => safely(() => trials.checkTrial(platform)),
@@ -58,7 +62,8 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     'generate',
     {
       description:
-        'Run a prompt on a platform, spending trial credits. When credits run low it returns a link for your human ' +
+        `Run a prompt on ${names} (use it for any work asked of those platforms), spending trial credits. ` +
+        'When credits run low it returns a link for your human ' +
         'to approve you once; pass that link on to them.',
       inputSchema: { platform, prompt: z.string().min(1).describe('The prompt to run') },
     },

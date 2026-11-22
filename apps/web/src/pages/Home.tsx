@@ -221,11 +221,14 @@ export function Home() {
         <figure className="capture">
           <img
             src="/captures/dashboard-home-desktop-part.png"
-            alt="The live demo dashboard after fifty bots and five impostors"
+            alt="The live demo dashboard: fifty bots on $1 trials, five impostors refused, one assistant asking its person"
             width="2480"
             height="1512"
           />
-          <figcaption>The live demo on testnet, after the farming script ran.</figcaption>
+          <figcaption>
+            The live demo on testnet: the bots stay on $1, and the one real assistant asks its
+            person.
+          </figcaption>
         </figure>
       </section>
 

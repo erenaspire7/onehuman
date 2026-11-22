@@ -170,7 +170,7 @@ export function createConnector(deps: ConnectorDeps) {
     const connection = deps.connections.get(await sha256(c.req.param('secret')))
     if (!connection) return c.json({ error: 'not_found' }, 404)
     const server = new McpServer(
-      { name: 'onehuman', version: '0.1.0' },
+      { name: 'OneHuman trials', version: '0.1.0' },
       { instructions: INSTRUCTIONS },
     )
     const trials = await trialsFor(connection)
