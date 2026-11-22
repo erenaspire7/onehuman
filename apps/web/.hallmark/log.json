@@ -1,59 +1,54 @@
 [
- {
-  "shape": "Night Masthead over Paper",
-  "theme": "custom",
-  "axes": "light/grotesk-heavy/chromatic-lime",
-  "hero": "one person branching to three platforms with their real codes",
-  "nav": "edge-aligned on night",
-  "footer": "index columns",
-  "imagery": "product",
-  "photos": [],
-  "entry": "src/styles.css",
-  "fingerprint": "custom-midnight-lime",
-  "sections": [
-   "hero fan",
-   "comparison",
-   "approval capture",
-   "agent transcript",
-   "dashboard capture",
-   "audiences",
-   "footer"
-  ],
-  "signature": "one person, three real unlinkable platform codes",
-  "waived": [
-   "38iii"
-  ],
-  "prompt": "OneHuman product site, bespoke",
-  "date": "2026-11-22",
-  "mode": "build"
- },
- {
-  "shape": "Split Studio",
-  "theme": "lumen",
-  "axes": "dark/roman-serif/warm",
-  "hero": "Corridor",
-  "nav": "floating pill",
-  "footer": "colophon block",
-  "imagery": "product",
-  "photos": [],
-  "entry": "src/styles.css",
-  "fingerprint": "c1007b",
-  "sections": [
-   "hero",
-   "path diagram",
-   "split: approval capture",
-   "split: agent transcript",
-   "split: dashboard capture",
-   "band: code close",
-   "footer"
-  ],
-  "signature": "the approval path drawn as a system, bot held at $1, vouched agent ruled in brass",
-  "waived": [
-   "38iii",
-   "47c"
-  ],
-  "prompt": "OneHuman website",
-  "date": "2026-11-22",
-  "mode": "build"
- }
+  {
+    "shape": "Night Masthead over Paper",
+    "theme": "custom",
+    "axes": "light/grotesk-heavy/chromatic-lime",
+    "hero": "one person branching to three platforms with their real codes",
+    "nav": "edge-aligned on night",
+    "footer": "index columns",
+    "imagery": "product",
+    "photos": [],
+    "entry": "src/styles.css",
+    "fingerprint": "custom-midnight-lime",
+    "sections": [
+      "hero fan",
+      "comparison",
+      "approval capture",
+      "agent transcript",
+      "dashboard capture",
+      "audiences",
+      "footer"
+    ],
+    "signature": "one person, three real unlinkable platform codes",
+    "waived": ["38iii"],
+    "prompt": "OneHuman product site, bespoke",
+    "date": "2026-11-22",
+    "mode": "build"
+  },
+  {
+    "shape": "Split Studio",
+    "theme": "lumen",
+    "axes": "dark/roman-serif/warm",
+    "hero": "Corridor",
+    "nav": "floating pill",
+    "footer": "colophon block",
+    "imagery": "product",
+    "photos": [],
+    "entry": "src/styles.css",
+    "fingerprint": "c1007b",
+    "sections": [
+      "hero",
+      "path diagram",
+      "split: approval capture",
+      "split: agent transcript",
+      "split: dashboard capture",
+      "band: code close",
+      "footer"
+    ],
+    "signature": "the approval path drawn as a system, bot held at $1, vouched agent ruled in brass",
+    "waived": ["38iii", "47c"],
+    "prompt": "OneHuman website",
+    "date": "2026-11-22",
+    "mode": "build"
+  }
 ]
