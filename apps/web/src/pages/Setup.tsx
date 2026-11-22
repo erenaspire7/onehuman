@@ -1,5 +1,7 @@
 // The owner's one-time setup: link the agent's own key to the agent in the Agent Registry,
-// so platforms can tell the real agent from anyone claiming to be it.
+// so platforms can tell the real agent from anyone claiming to be it. Two modes:
+//   ?agent=<id>&key&sig   an existing agent gets its key linked
+//   ?owner=<account>&key&sig   a brand-new agent is registered with its key already linked
 import {
   createRegistryClient,
   ED25519_KEY_NAMESPACE,
@@ -16,15 +18,25 @@ import {
   WALLET_INSTALL_URL,
 } from '../lib/wallet.ts'
 
-type Status = { registered: boolean; linked: boolean; owner: string; takenBy: string | null }
+type Status = {
+  registered: boolean
+  linked: boolean
+  owner: string
+  takenBy: string | null
+  agentId: string | null
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export function Setup() {
   const [params] = useSearchParams()
-  const agentTokenId = params.get('agent') ?? ''
+  const agentParam = params.get('agent') ?? ''
+  const ownerParam = params.get('owner') ?? ''
+  const isNew = !agentParam
   const publicKeyHex = (params.get('key') ?? '').toLowerCase()
   const signatureHex = params.get('sig') ?? ''
   const valid =
-    /^[0-9]+$/.test(agentTokenId) &&
+    (isNew ? /^[1-9A-HJ-NP-Za-km-z]{40,60}$/.test(ownerParam) : /^[0-9]+$/.test(agentParam)) &&
     /^[0-9a-f]{64}$/.test(publicKeyHex) &&
     /^[0-9a-f]{128}$/i.test(signatureHex)
 
@@ -40,19 +52,34 @@ export function Setup() {
   const [needsWallet, setNeedsWallet] = useState(false)
 
   const refresh = useCallback(
-    async (client = registry) => {
-      if (!client) return
-      const agent = await client.agent(agentTokenId)
-      if (!agent) throw new Error(`Agent #${agentTokenId} isn’t in the Agent Registry.`)
+    async (client = registry): Promise<Status | null> => {
+      if (!client) return null
+      let owner = ownerParam
+      let agentId: string | null = null
+      if (isNew) {
+        // The new agent is the owner's agent that has this key linked.
+        for (const id of await client.agentsByOwner(owner)) {
+          const agent = await client.agent(id)
+          if (agent?.linkedKey?.publicKeyHex === publicKeyHex) agentId = id
+        }
+      } else {
+        const agent = await client.agent(agentParam)
+        if (!agent) throw new Error(`Agent #${agentParam} isn’t in the Agent Registry.`)
+        owner = agent.ownerAccount
+        if (agent.linkedKey?.publicKeyHex === publicKeyHex) agentId = agent.tokenId
+      }
       const keyOwner = await client.keyOwner(key)
-      setStatus({
-        owner: agent.ownerAccount,
-        registered: keyOwner === agent.ownerAccount,
-        linked: agent.linkedKey?.publicKeyHex === publicKeyHex,
-        takenBy: keyOwner && keyOwner !== agent.ownerAccount ? keyOwner : null,
-      })
+      const next: Status = {
+        owner,
+        agentId,
+        registered: keyOwner === owner,
+        linked: agentId !== null,
+        takenBy: keyOwner && keyOwner !== owner ? keyOwner : null,
+      }
+      setStatus(next)
+      return next
     },
-    [registry, agentTokenId, key, publicKeyHex],
+    [registry, isNew, ownerParam, agentParam, key, publicKeyHex],
   )
 
   useEffect(() => {
@@ -75,17 +102,24 @@ export function Setup() {
       const account = await selectedAccount()
       if (account !== status.owner) {
         throw new Error(
-          `Select ${shortAccount(status.owner)}, the account that owns this agent, in your wallet and try again.`,
+          `Select ${shortAccount(status.owner)}, the account ${isNew ? 'that will own' : 'that owns'} this agent, in your wallet and try again.`,
         )
       }
       if (step === 1) {
         const call = await registry.buildRegisterKey({ key, signatureHex, sender: account })
         await sendContractCall(account, call, contracts.keys.moduleRef)
       } else {
-        const call = await registry.buildLinkKey({ tokenId: agentTokenId, key, sender: account })
+        const call = isNew
+          ? await registry.buildRegisterAgent({ key, sender: account })
+          : await registry.buildLinkKey({ tokenId: agentParam, key, sender: account })
         await sendContractCall(account, call, contracts.agents.moduleRef)
       }
-      await refresh()
+      // The registry's index can trail the chain by a few seconds.
+      for (let i = 0; i < 10; i++) {
+        const next = await refresh()
+        if (!next || (step === 1 ? next.registered : next.linked)) break
+        await wait(3000)
+      }
     } catch (e) {
       if (e instanceof WalletError && e.code === 'no_wallet') setNeedsWallet(true)
       setError((e as Error).message)
@@ -102,7 +136,7 @@ export function Setup() {
         <div className="container screen-intro">
           <h1>this setup link is incomplete</h1>
           <p className="lead">
-            Ask your agent for its setup link again. It includes the agent number, its key and a
+            Ask your agent for its setup link again. It includes the agent or owner, its key and a
             signature.
           </p>
         </div>
@@ -114,10 +148,11 @@ export function Setup() {
     <main className="screen">
       <div className="container screen-grid">
         <section className="screen-intro">
-          <h1>link agent #{agentTokenId} to its key</h1>
+          <h1>{isNew ? 'register your new agent' : `link agent #${agentParam} to its key`}</h1>
           <p className="lead">
-            Two transactions from the account that owns the agent record its key in the Concordium
-            Agent Registry. Then platforms can tell your agent from anyone claiming to be it.
+            {isNew
+              ? 'Two transactions from your account: record the agent’s key as yours, then register the agent in the Concordium Agent Registry with that key.'
+              : 'Two transactions from the account that owns the agent record its key in the Concordium Agent Registry. Then platforms can tell your agent from anyone claiming to be it.'}
           </p>
         </section>
 
@@ -145,8 +180,10 @@ export function Setup() {
               },
               {
                 n: 2 as const,
-                title: 'Link the key to your agent',
-                body: 'Points your agent’s registry entry at this key.',
+                title: isNew ? 'Register the agent' : 'Link the key to your agent',
+                body: isNew
+                  ? 'Mints the agent to your account, with this key linked from the start.'
+                  : 'Points your agent’s registry entry at this key.',
                 ok: status?.linked,
               },
             ].map((s) => (
@@ -199,9 +236,18 @@ export function Setup() {
           )}
           {done && (
             <div className="result" role="status">
-              <span className="readout live">key linked</span>
-              <strong>platforms can now recognise agent #{agentTokenId}</strong>
-              <small className="muted">Tell your agent to try signing up again.</small>
+              <span className="readout live">{isNew ? 'agent registered' : 'key linked'}</span>
+              <strong>platforms can now recognise agent #{status.agentId}</strong>
+              <small className="muted">
+                {isNew ? (
+                  <>
+                    Start your agent with{' '}
+                    <span className="readout">AGENT_TOKEN_ID={status.agentId}</span>
+                  </>
+                ) : (
+                  'Tell your agent to try signing up again.'
+                )}
+              </small>
             </div>
           )}
         </article>

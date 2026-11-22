@@ -58,6 +58,10 @@ export interface RegistryClient {
     key: ExternalKey
     sender: string
   }): Promise<RegistryTransaction>
+  /** Mints a new agent to the sender, with this key already linked to it. */
+  buildRegisterAgent(input: { key: ExternalKey; sender: string }): Promise<RegistryTransaction>
+  /** Token ids of every agent the account owns. */
+  agentsByOwner(ownerAccount: string): Promise<string[]>
 }
 
 export const DEFAULT_REGISTRY_URL = 'https://agent-registry-mcp.concordium.com/mcp'
@@ -223,6 +227,25 @@ export function createRegistryClient({
         proof: { scheme: 'solana-ed25519', signature_hex: signatureHex },
         sender,
       })
+    },
+
+    async buildRegisterAgent({ key, sender }) {
+      const { keys } = await contracts()
+      return build('build_register', {
+        external_reference: {
+          contract_address: { index: keys.index, subindex: keys.subindex },
+          kind: 'Cis8',
+          key: toWire(key),
+        },
+        sender,
+      })
+    },
+
+    async agentsByOwner(ownerAccount) {
+      const result = await call<{ agents?: { token_id: number | string }[] }>('agents_by_owner', {
+        owner_account: ownerAccount,
+      })
+      return (result?.agents ?? []).map((a) => String(a.token_id))
     },
 
     async buildLinkKey({ tokenId, key, sender }) {

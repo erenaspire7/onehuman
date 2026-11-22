@@ -6,7 +6,11 @@ import { createApp } from './http.ts'
 import { createVerifier } from './service.ts'
 import type { Store } from './store.ts'
 
-export async function buildApp(config: VerifierConfig, store: Store) {
+export async function buildApp(
+  config: VerifierConfig,
+  store: Store,
+  options: Pick<Parameters<typeof createVerifier>[0], 'onPresentationAccepted'> = {},
+) {
   const chain = createChain({
     network: config.network,
     identityProviders: config.identityProviders,
@@ -22,6 +26,7 @@ export async function buildApp(config: VerifierConfig, store: Store) {
     platforms: config.platforms,
     approvalUrl: `${config.webOrigin}/approve`,
     resourceId: config.webOrigin,
+    ...options,
   })
   return createApp({
     verifier,

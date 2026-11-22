@@ -1,7 +1,7 @@
 // Settings for the agent, from its environment (for example the env block in .mcp.json).
 import type { NetworkName } from '@onehuman/chain'
 
-const DATA_DIR = new URL('../data/', import.meta.url).pathname
+export const DATA_DIR = new URL('../data/', import.meta.url).pathname
 
 export function readAgentEnv(env: Record<string, string | undefined>) {
   const agentTokenId = env.AGENT_TOKEN_ID?.trim()

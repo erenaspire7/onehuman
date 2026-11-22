@@ -88,6 +88,27 @@ describe('approval', () => {
     expect(seen.identifier).toMatch(/^[0-9a-f]{64}$/)
   })
 
+  it('hands accepted presentations to the capture hook, and only those', async () => {
+    const accepted: unknown[] = []
+    const t = await setup({ onPresentationAccepted: (record) => accepted.push(record) })
+    await t.registerAgent('995')
+    const { id } = await t.signUp('nimbus', '995')
+    await expect(t.approve(id, 'someone-else')).rejects.toMatchObject({ code: 'wrong_account' })
+    expect(accepted).toHaveLength(0)
+    await t.approve(id)
+    expect(accepted).toHaveLength(1)
+    await t.registerAgent('996', 'second-owner')
+    const second = await t.signUp('nimbus', '996')
+    await t.verifier.issueRequest(second.id)
+    await expect(
+      t.verifier.submitPresentation(second.id, { nonce: 'wrong', connectionId: second.id }),
+    ).rejects.toMatchObject({ code: 'proof_context_mismatch' })
+    expect(accepted).toHaveLength(1)
+    expect(accepted[0]).toMatchObject({
+      context: { connectionId: id, resourceId: 'http://web.test' },
+    })
+  })
+
   it('anchors one request per approval, however often the page asks', async () => {
     const t = await setup()
     await t.registerAgent('995')

@@ -32,6 +32,12 @@ for (const entry of entries) {
   )
 }
 
+// A real platform might check on the next request; here the dashboard should change the moment
+// the owner approves, so pending approvals are checked every two seconds.
+setInterval(() => {
+  for (const product of products) product.refreshPending().catch(() => {})
+}, 2000).unref()
+
 serve({ fetch: createDashboardApp(products).fetch, port: DASHBOARD_PORT }, () =>
   console.log(`Dashboard on http://localhost:${DASHBOARD_PORT} (OneHuman at ${ONEHUMAN_URL})`),
 )

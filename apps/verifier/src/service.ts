@@ -5,7 +5,12 @@
 //    (a pass), the session is verified at once. Otherwise it waits for the owner's approval.
 // 3. The owner opens the approval, and their wallet proves their ID from the account that owns
 //    the agent. OneHuman turns the document into a code for this platform and keeps a pass.
-import type { PresentationFailure, ProofChecker, RegistryClient } from '@onehuman/chain'
+import type {
+  PresentationFailure,
+  ProofChecker,
+  RegistryClient,
+  RequestContext,
+} from '@onehuman/chain'
 import {
   createChallenge,
   DEFAULT_PASS_POLICY,
@@ -62,6 +67,8 @@ export interface VerifierDeps {
   resourceId: string
   sessionTtlMs?: number
   passPolicy?: PassPolicy
+  /** Called with each presentation that passes, for capturing test fixtures. Off by default. */
+  onPresentationAccepted?: (record: { context: RequestContext; presentation: unknown }) => void
   now?: () => number
 }
 
@@ -120,6 +127,8 @@ export function createVerifier(deps: VerifierDeps) {
   }
 
   const anchoring = new Map<string, Promise<unknown>>()
+  const requestPurpose = (session: Session) =>
+    `Approve agent #${session.agentTokenId} for a bigger trial on ${platformOf(session.platformId).name}`
 
   async function anchorFor(session: Session): Promise<unknown> {
     const nonce = randomHex(32)
@@ -127,7 +136,7 @@ export function createVerifier(deps: VerifierDeps) {
       nonce,
       connectionId: session.id,
       resourceId: deps.resourceId,
-      purpose: `Approve agent #${session.agentTokenId} for a bigger trial on ${platformOf(session.platformId).name}`,
+      purpose: requestPurpose(session),
     })
     const latest = await load(session.id)
     latest.request = { nonce, json }
@@ -260,12 +269,13 @@ export function createVerifier(deps: VerifierDeps) {
       if (session.status !== 'pending') throw new VerifierError('session_closed')
       if (!session.request) throw new VerifierError('request_not_issued')
 
-      const result = await deps.proofs.checkPresentation(presentation, {
+      const context: RequestContext = {
         nonce: session.request.nonce,
         connectionId: session.id,
         resourceId: deps.resourceId,
-        purpose: '',
-      })
+        purpose: requestPurpose(session),
+      }
+      const result = await deps.proofs.checkPresentation(presentation, context)
       if (!result.ok) throw new VerifierError(`proof_${result.reason}`, result.detail)
       if (result.account !== session.ownerAccount) {
         throw new VerifierError(
@@ -277,6 +287,7 @@ export function createVerifier(deps: VerifierDeps) {
       const agent = await registry.agent(session.agentTokenId)
       if (agent?.ownerAccount !== session.ownerAccount) throw new VerifierError('owner_changed')
 
+      deps.onPresentationAccepted?.({ context, presentation })
       const personCode = await deps.codes.personCode(result.document)
       const at = now()
       const decision = usePass(

@@ -73,6 +73,16 @@ describe('example product', () => {
     expect(nimbus.events().map((e) => e.kind)).toEqual(['signup', 'approval_requested', 'upgraded'])
   })
 
+  it('picks up an approval in the background, before the agent calls again', async () => {
+    const { t, nimbus, agentSignsUp } = await world()
+    const key = await t.registerAgent('995')
+    const account = await agentSignsUp(nimbus, '995', key)
+    await t.approve((account.verification as { sessionId: string }).sessionId)
+    expect(nimbus.stats().bigTrials).toBe(0)
+    await nimbus.refreshPending()
+    expect(nimbus.stats()).toMatchObject({ bigTrials: 1, awaitingApproval: 0 })
+  })
+
   it('upgrades the agent elsewhere instantly after one approval', async () => {
     const { t, nimbus, quill, agentSignsUp } = await world()
     const key = await t.registerAgent('995')

@@ -117,6 +117,28 @@ describe('registry client', () => {
     })
   })
 
+  it('registers a new agent with its key linked, and lists an owner’s agents', async () => {
+    const { client, calls } = fakeRegistry({
+      contract_info: () => CONTRACTS,
+      build_register: () => ({
+        contract_address: { index: 12802, subindex: 0 },
+        receive_name: 'CIS-8004.register',
+        parameter_json: {},
+        suggested_energy: 9000,
+      }),
+      agents_by_owner: () => ({ agents: [{ token_id: 995 }, { token_id: 1201 }] }),
+    })
+    expect((await client.buildRegisterAgent({ key: KEY, sender: 'owner' })).receiveName).toBe(
+      'CIS-8004.register',
+    )
+    const args = calls.find((c) => c.tool === 'build_register')?.args
+    expect(args?.external_reference).toMatchObject({
+      kind: 'Cis8',
+      contract_address: { index: 12801 },
+    })
+    expect(await client.agentsByOwner('owner')).toEqual(['995', '1201'])
+  })
+
   it('turns service errors into RegistryError', async () => {
     const fetch = (async () =>
       new Response(

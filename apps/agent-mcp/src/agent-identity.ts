@@ -1,7 +1,7 @@
 // The agent's own key on disk, and the link its owner opens to link that key in the Agent Registry.
 import { createRegistryClient, ED25519_KEY_NAMESPACE, type NetworkName } from '@onehuman/chain'
 import { generateAgentKey, importAgentKey, type AgentKey } from '@onehuman/core'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 const PEM_LABEL = 'PRIVATE KEY'
@@ -66,6 +66,68 @@ export async function setupLink({
   })
   const params = new URLSearchParams({
     agent: agentTokenId,
+    key: key.publicKeyHex,
+    sig: await key.signBytes(bytes),
+  })
+  return `${webUrl.replace(/\/$/, '')}/setup?${params}`
+}
+
+/** Where a key waits between `new-agent` and the owner registering the agent on /setup. */
+export const newAgentKeyFile = (dataDir: string) => `${dataDir}agent-new.pem`
+
+/**
+ * A new agent's key starts life as agent-new.pem, before the agent has a number. Once the owner
+ * has registered the agent, adopt that key as agent-<id>.pem, but only if the registry shows this
+ * exact key linked to that agent, so a stray file can never become another agent's identity.
+ */
+export async function adoptNewAgentKey({
+  dataDir,
+  keyFile,
+  agentTokenId,
+  network,
+  registry = createRegistryClient({ network }),
+}: {
+  dataDir: string
+  keyFile: string
+  agentTokenId: string
+  network: NetworkName
+  registry?: Pick<ReturnType<typeof createRegistryClient>, 'agent'>
+}): Promise<boolean> {
+  const pending = newAgentKeyFile(dataDir)
+  const exists = (path: string) =>
+    readFile(path).then(
+      () => true,
+      () => false,
+    )
+  if ((await exists(keyFile)) || !(await exists(pending))) return false
+  const { key } = await loadOrCreateAgentKey(pending)
+  const agent = await registry.agent(agentTokenId)
+  if (agent?.linkedKey?.publicKeyHex !== key.publicKeyHex) return false
+  await rename(pending, keyFile)
+  return true
+}
+
+/** The owner's link to register a brand-new agent with this key already linked to it. */
+export async function newAgentLink({
+  key,
+  ownerAccount,
+  network,
+  webUrl,
+}: {
+  key: AgentKey
+  ownerAccount: string
+  network: NetworkName
+  webUrl: string
+}): Promise<string> {
+  const registry = createRegistryClient({ network })
+  const externalKey = {
+    namespace: ED25519_KEY_NAMESPACE,
+    keyType: 'ed25519' as const,
+    publicKeyHex: key.publicKeyHex,
+  }
+  const bytes = await registry.registrationBytes({ key: externalKey, ownerAccount })
+  const params = new URLSearchParams({
+    owner: ownerAccount,
     key: key.publicKeyHex,
     sig: await key.signBytes(bytes),
   })

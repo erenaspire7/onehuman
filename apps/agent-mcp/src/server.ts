@@ -7,11 +7,17 @@ import { createAgentSigner } from '@onehuman/sdk'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
-import { loadOrCreateAgentKey, setupLink } from './agent-identity.ts'
-import { readAgentEnv } from './env.ts'
+import { adoptNewAgentKey, loadOrCreateAgentKey, setupLink } from './agent-identity.ts'
+import { DATA_DIR, readAgentEnv } from './env.ts'
 import { createTrials } from './trials.ts'
 
 const env = readAgentEnv(process.env)
+await adoptNewAgentKey({
+  dataDir: DATA_DIR,
+  keyFile: env.keyFile,
+  agentTokenId: env.agentTokenId,
+  network: env.network,
+}).catch(() => false)
 const { key } = await loadOrCreateAgentKey(env.keyFile)
 const link = () =>
   setupLink({ key, agentTokenId: env.agentTokenId, network: env.network, webUrl: env.webUrl })

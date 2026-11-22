@@ -213,6 +213,12 @@ export function createProduct({
       }
     },
 
+    /** Checks every pending approval with OneHuman, so upgrades show without waiting for the agent. */
+    async refreshPending() {
+      const pending = [...accounts.values()].filter((a) => a.verification.status === 'pending')
+      await Promise.all(pending.map(refresh))
+    },
+
     stats() {
       const all = [...accounts.values()]
       const count = (test: (a: Account) => boolean) => all.filter(test).length

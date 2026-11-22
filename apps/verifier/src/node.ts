@@ -47,7 +47,32 @@ async function createFileStore(path: string): Promise<Store> {
 
 try {
   const config = readConfig(process.env)
-  const app = await buildApp(config, await createFileStore(DATA_FILE))
+  // CAPTURE_PRESENTATIONS=1 saves each accepted wallet presentation with its request context,
+  // for refreshing test fixtures. Testnet only: a presentation reveals the document number.
+  const capture =
+    process.env.CAPTURE_PRESENTATIONS === '1' && config.network === 'testnet'
+      ? ({
+          context,
+          presentation,
+        }: {
+          context: { connectionId: string }
+          presentation: unknown
+        }) => {
+          const dir = new URL('../data/presentations/', import.meta.url).pathname
+          void mkdir(dir, { recursive: true }).then(() =>
+            writeFile(
+              `${dir}${context.connectionId}.json`,
+              JSON.stringify({ context, presentation }, null, 2),
+              {
+                mode: 0o600,
+              },
+            ),
+          )
+        }
+      : undefined
+  const app = await buildApp(config, await createFileStore(DATA_FILE), {
+    onPresentationAccepted: capture,
+  })
   const port = Number(process.env.PORT ?? 8787)
   serve({ fetch: app.fetch, port }, () => {
     console.log(`OneHuman verifier on http://localhost:${port} (${config.network})`)

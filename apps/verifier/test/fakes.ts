@@ -7,7 +7,7 @@ import {
   type AgentKey,
   type RevealedDocument,
 } from '@onehuman/core'
-import { createVerifier, type Platform } from '../src/service.ts'
+import { createVerifier, type Platform, type VerifierDeps } from '../src/service.ts'
 import { createMemoryStore } from '../src/store.ts'
 
 export const OWNER = 'owner-account'
@@ -20,7 +20,7 @@ export interface FakePresentation {
   connectionId: string
 }
 
-export async function setup() {
+export async function setup(extra: Partial<VerifierDeps> = {}) {
   let time = 1_000_000
   const agents = new Map<string, RegistryAgent>()
   const keyOwners = new Map<string, string>()
@@ -67,6 +67,7 @@ export async function setup() {
     resourceId: 'http://web.test',
     passPolicy: { maxPlatforms: 2, windowMs: 30 * 24 * 60 * 60 * 1000 },
     now: () => time,
+    ...extra,
   })
 
   /** Registers an agent whose owner linked and registered its key, like the setup page does. */
