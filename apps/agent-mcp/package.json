@@ -19,14 +19,15 @@
   "devDependencies": {
     "@onehuman/config": "workspace:*",
     "@onehuman/examples": "workspace:*",
-    "@onehuman/verifier": "workspace:*"
+    "@onehuman/verifier": "workspace:*",
+    "@modelcontextprotocol/client": "2.4.0"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@onehuman/chain": "workspace:*",
     "@onehuman/core": "workspace:*",
     "@onehuman/sdk": "workspace:*",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "exports": {
     "./tools": "./src/tools.ts",

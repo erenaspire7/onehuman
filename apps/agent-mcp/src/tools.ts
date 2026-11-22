@@ -1,5 +1,5 @@
 // The tools an assistant gets, shared by the local server (stdio) and the hosted connector (HTTP).
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { Trials } from './trials.ts'
 
@@ -32,7 +32,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     'list_platforms',
     {
       description: `List the AI platforms (${names}) where OneHuman gets you a free trial, and your credits on each.`,
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     () => safely(() => trials.listPlatforms()),
   )
@@ -44,7 +44,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
         `Sign up for a free trial on ${names} through OneHuman. Use this whenever you are asked to sign up for one of them. ` +
         'Proves you are your registered agent, so you start on the small trial ' +
         'and can be upgraded once your human approves you. Never asks your human anything by itself.',
-      inputSchema: { platform },
+      inputSchema: z.object({ platform }),
     },
     ({ platform }) => safely(() => trials.signUp(platform)),
   )
@@ -53,7 +53,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     'check_trial',
     {
       description: `Check your trial and credits on ${names}, including whether your human approved you.`,
-      inputSchema: { platform },
+      inputSchema: z.object({ platform }),
     },
     ({ platform }) => safely(() => trials.checkTrial(platform)),
   )
@@ -65,7 +65,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
         `Run a prompt on ${names} (use it for any work asked of those platforms), spending trial credits. ` +
         'When credits run low it returns a link for your human ' +
         'to approve you once; pass that link on to them.',
-      inputSchema: { platform, prompt: z.string().min(1).describe('The prompt to run') },
+      inputSchema: z.object({ platform, prompt: z.string().min(1).describe('The prompt to run') }),
     },
     ({ platform, prompt }) => safely(() => trials.generate(platform, prompt)),
   )
@@ -76,7 +76,7 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
       description:
         'Get the link your human opens to link your key to you in the Concordium Agent Registry. ' +
         'Only needed once, or if a platform could not confirm who you are.',
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     () =>
       safely(

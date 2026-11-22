@@ -1,0 +1,61 @@
+# Next steps
+
+Where things stand on 23 November 2026, and what's left before the demo video.
+
+**Done.** OneHuman is live on Cloudflare (`apps/cloud`): the site, the API, the demo platforms (now
+with real answers from Workers AI) and the dashboard. The hosted connector works end to end: the
+Claude app added the connector, the person vouched once in their wallet (agent #1419), and Claude
+signed up on Nimbus and used it.
+
+**Decided.** The pitch is for everyone (ChatGPT and Claude app users), not just developers. The
+video is 3 minutes at most, voiced with ElevenLabs.
+
+## 1. Feature completeness (now)
+
+Make sure everything the video shows is finished before the script settles.
+
+- [x] The connector answered 400 when the Claude app first connected: the app tries the
+      2026-07-28 MCP protocol first. Fixed by moving to the v2 SDK, which speaks it.
+- [ ] Walk the full flow on the live site in the Claude app: run low, approve with Concordium ID,
+      watch the $5 tile light up, then sign up on Quill and get the instant upgrade.
+- [ ] Check ChatGPT can add the connector too (developer mode, no authentication).
+- [ ] Look for any other gaps the run turns up.
+
+## 2. Script
+
+The 3-minute script for the everyone version, built on the 8-beat flow:
+
+1. Cold open: someone asks the Claude app to sign them up for an AI tool, and it hits "add a card
+   or sign in with GitHub".
+2. The problem: Stripe's figures on trial farming.
+3. The collision: the walls that stop farmers also stop legitimate assistants.
+4. The product: one person, a different code for each platform.
+5. Live: the bots stay on $1, the impostors are refused, and Claude signs up and asks once.
+6. Why Concordium: accountability, not only uniqueness.
+7. The business: about 1¢ a check against about $8 a farmed trial.
+8. Close: "Your assistant signs up. You vouch once."
+
+One line covers developers: the same tools run locally in Claude Code or Codex. Re-check every
+Stripe figure and the World ID / TrialLand claims against current sources before they go in.
+
+## 3. A clean live copy for filming
+
+- [ ] An admin reset for the cloud state, so the live copy can start empty.
+- [ ] Seed on camera: 50 bots, 5 impostors, then a fresh connector.
+
+## 4. The homepage for everyone
+
+The hero and sections still speak mostly to agents and developers. Lead with "Add to your
+assistant", since the video shows the site.
+
+## 5. Voice and music
+
+- [ ] An ElevenLabs voiceover from the final script: about 2,700 of the free plan's 10,000
+      characters a month.
+- [ ] Test whether the free plan can generate music. If not, upgrade or use another source.
+- [ ] Free-plan audio needs an ElevenLabs credit and isn't licensed for commercial use.
+
+## 6. Record and edit (`apps/video`)
+
+Screen captures of the Claude app chat, the wallet approval, the dashboard's $5 tile lighting up
+and Quill's instant upgrade, cut against the voiceover and music.

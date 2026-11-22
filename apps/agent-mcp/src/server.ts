@@ -1,8 +1,8 @@
 #!/usr/bin/env -S npx tsx
 // The MCP server. Add it to an agent (see .mcp.json at the repo root) and the agent can sign up
 // for trials on platforms that use OneHuman.
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { McpServer } from '@modelcontextprotocol/server'
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import { createAgentSigner } from '@onehuman/sdk'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'

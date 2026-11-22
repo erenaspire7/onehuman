@@ -2,8 +2,7 @@
 // such as ChatGPT and the Claude app. Each person gets a private connector link. Behind it,
 // OneHuman holds a key for their agent, so they never handle one, and they vouch for the agent
 // once in their Concordium Wallet.
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { newAgentLink } from '@onehuman/agent-mcp/identity'
 import { registerTools } from '@onehuman/agent-mcp/tools'
 import { createTrials, type Trials } from '@onehuman/agent-mcp/trials'
@@ -169,20 +168,22 @@ export function createConnector(deps: ConnectorDeps) {
   app.all('/mcp/:secret', async (c) => {
     const connection = deps.connections.get(await sha256(c.req.param('secret')))
     if (!connection) return c.json({ error: 'not_found' }, 404)
-    const server = new McpServer(
-      { name: 'OneHuman trials', version: '0.1.0' },
-      { instructions: INSTRUCTIONS },
-    )
     const trials = await trialsFor(connection)
-    registerTools(server, {
-      platforms: Object.keys(deps.platforms),
-      trials,
-      setupLink: async () => (connection.agentTokenId ? null : setupUrl(connection)),
+    // A fresh server per request. createMcpHandler serves the 2026-07-28 protocol, which the Claude
+    // app tries first, and falls back to stateless 2025-era serving for older clients.
+    const handler = createMcpHandler(() => {
+      const server = new McpServer(
+        { name: 'OneHuman trials', version: '0.1.0' },
+        { instructions: INSTRUCTIONS },
+      )
+      registerTools(server, {
+        platforms: Object.keys(deps.platforms),
+        trials,
+        setupLink: async () => (connection.agentTokenId ? null : setupUrl(connection)),
+      })
+      return server
     })
-    // Stateless: every request stands alone, which suits tools that each do one thing.
-    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
-    await server.connect(transport)
-    return transport.handleRequest(c.req.raw)
+    return handler.fetch(c.req.raw)
   })
 
   return app

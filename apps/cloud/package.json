@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@concordium/rust-bindings": "4.0.1",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "@onehuman/agent-mcp": "workspace:*",
     "@onehuman/chain": "workspace:*",
     "@onehuman/core": "workspace:*",
@@ -27,6 +27,6 @@
     "@onehuman/sdk": "workspace:*",
     "@onehuman/verifier": "workspace:*",
     "hono": "^4.13.20",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   }
 }

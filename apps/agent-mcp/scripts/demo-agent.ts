@@ -1,8 +1,8 @@
 // A scripted agent for rehearsals and backup takes. It uses the real MCP server over stdio:
 // sign up to Nimbus, work until credits run low, wait for the human, then sign up to Quill and Atlas.
 // Usage: AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run demo [-- --wait-minutes 10]
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 const waitArg = process.argv.indexOf('--wait-minutes')
 const WAIT_MS = Number(waitArg === -1 ? 10 : process.argv[waitArg + 1]) * 60_000
