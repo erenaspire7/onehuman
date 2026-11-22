@@ -1,8 +1,8 @@
-# security model
+# Security model
 
 What OneHuman checks, what it keeps, and what it does not claim.
 
-## what is checked
+## What is checked
 
 | Threat                                | What stops it                                                                                                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,13 +13,13 @@ What OneHuman checks, what it keeps, and what it does not claim.
 | One person, many agents or accounts   | The same person gets the same code on a platform, so one bigger trial each                                                                                  |
 | An agent sold to someone else         | Its pass ends when it changes owner, and the new owner must approve                                                                                         |
 
-## what is kept
+## What is kept
 
 - **OneHuman** sees the ID document number and issuer for a moment, keeps a keyed code for the person, and never stores the document. Codes are keyed with a secret only OneHuman holds.
 - **Platforms** get only their own code. Two platforms cannot tell they share a user.
 - **Concordium** records an anchor of each request, which reveals nothing about the person.
 
-## what we don't claim
+## What we don't claim
 
 - **Bought or rented IDs.** Someone with a real ID they don't own can still get one bigger trial per ID. OneHuman raises the cost of farming to the price of a real ID; it does not make farming impossible.
 - **OneHuman can link people.** It holds the person codes, so it could tell two platforms' users are the same person. Platforms cannot.

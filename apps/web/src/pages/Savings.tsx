@@ -1,5 +1,6 @@
 // The savings model as an interactive page: sliders in, two bar charts and a table out.
 import { useMemo, useState } from 'react'
+import { Masthead } from '../components/Layout.tsx'
 import { compare, PRICES, type Assumptions, type Outcome } from '../lib/savings.ts'
 
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
@@ -82,13 +83,12 @@ export function Savings() {
   const [none, drip, onehuman] = outcomes as [Outcome, Outcome, Outcome]
 
   return (
-    <main className="screen">
-      <div className="container">
-        <section className="head-block">
-          <h1>what a platform saves</h1>
-          <p className="lead">A model, not measured data. Coverage matters most.</p>
-        </section>
-
+    <main>
+      <Masthead
+        title="What a platform saves."
+        lead="A model, not measured data. Coverage, the share of your users who can verify, matters most."
+      />
+      <div className="container screen">
         <section className="well panel" aria-label="The savings model">
           <div className="sliders">
             <Slider
@@ -161,7 +161,7 @@ export function Savings() {
           </p>
 
           <details>
-            <summary>show as a table, with the formulas</summary>
+            <summary>Show as a table, with the formulas</summary>
             <table>
               <thead>
                 <tr>

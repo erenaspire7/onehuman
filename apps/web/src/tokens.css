@@ -1,5 +1,4 @@
 :root {
-  color-scheme: dark;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -28,8 +27,8 @@
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27);
-  --color-success: oklch(76% 0.13 150);
+  --color-error: oklch(52% 0.19 27);
+  --color-success: oklch(50% 0.12 150);
   --container: 1440px;
   --gutter: 64px;
   --gap-columns: 32px;
@@ -44,27 +43,37 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
-  --color-paper: oklch(12.5% 0.027 290);
-  --color-paper-2: oklch(16% 0.03 290);
-  --color-paper-3: oklch(20% 0.032 290);
-  --color-ink: oklch(96% 0.01 300);
-  --color-ink-2: oklch(85% 0.017 298);
-  --color-muted: oklch(69% 0.026 295);
-  --color-rule: oklch(27% 0.034 290);
-  --color-rule-2: oklch(36% 0.04 292);
-  --rule-blueprint: oklch(96% 0.01 300 / 0.05);
-  --color-accent: oklch(80% 0.15 62);
-  --color-accent-2: oklch(72% 0.15 12);
-  --color-accent-ink: oklch(14% 0.028 290);
-  --color-live: oklch(80% 0.13 155);
-  --color-focus: oklch(80% 0.15 62);
-  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
-  --font-body: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: 'Geist Mono', ui-monospace, monospace;
-  --radius-card: 10px;
+  --color-paper: oklch(97.6% 0.008 250);
+  --color-paper-2: oklch(94% 0.016 252);
+  --color-paper-3: oklch(90.5% 0.02 252);
+  --color-ink: oklch(22% 0.05 262);
+  --color-ink-2: oklch(37% 0.045 262);
+  --color-muted: oklch(50% 0.035 260);
+  --color-rule: oklch(87.5% 0.02 252);
+  /* Night: the masthead band every page opens on. */
+  --color-night: oklch(24% 0.075 263);
+  --color-night-2: oklch(30.5% 0.085 263);
+  --color-night-line: oklch(41% 0.08 263);
+  --color-on-night: oklch(96% 0.012 250);
+  --color-on-night-2: oklch(81% 0.04 255);
+  /* Lime is the person and the action: fills on paper, fills and text on night. */
+  --color-accent: oklch(88% 0.2 128);
+  --color-accent-hover: oklch(82% 0.19 128);
+  --color-accent-ink: oklch(22% 0.05 262);
+  --color-accent-deep: oklch(50% 0.15 135);
+  /* Mint is data: the codes and live state. */
+  --color-code: oklch(85% 0.12 170);
+  --color-code-deep: oklch(46% 0.1 170);
+  --color-focus: oklch(50% 0.15 135);
+  --color-focus-night: oklch(88% 0.2 128);
+  --color-error-night: oklch(76% 0.14 25);
+  --font-display: 'Clash Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Switzer', ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-card: 16px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: 0 28px 64px -30px oklch(4% 0.02 290 / 0.8);
-  --tracking-display: -0.015em;
-  --display-weight: 400;
+  --shadow-card: none;
+  --tracking-display: -0.03em;
+  --display-weight: 600;
 }

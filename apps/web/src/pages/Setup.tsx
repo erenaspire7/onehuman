@@ -10,6 +10,7 @@ import {
 } from '@onehuman/chain/registry'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Masthead } from '../components/Layout.tsx'
 import { api, shortAccount } from '../lib/api.ts'
 import {
   selectedAccount,
@@ -132,30 +133,26 @@ export function Setup() {
 
   if (!valid) {
     return (
-      <main className="screen">
-        <div className="container screen-intro">
-          <h1>this setup link is incomplete</h1>
-          <p className="lead">
-            Ask your agent for its setup link again. It includes the agent or owner, its key and a
-            signature.
-          </p>
-        </div>
+      <main>
+        <Masthead
+          title="This setup link is incomplete."
+          lead="Ask your agent for its setup link again. It includes the agent or owner, its key and a signature."
+        />
       </main>
     )
   }
 
   return (
-    <main className="screen">
-      <div className="container screen-grid">
-        <section className="screen-intro">
-          <h1>{isNew ? 'register your new agent' : `link agent #${agentParam} to its key`}</h1>
-          <p className="lead">
-            {isNew
-              ? 'Two transactions from your account: record the agent’s key as yours, then register the agent in the Concordium Agent Registry with that key.'
-              : 'Two transactions from the account that owns the agent record its key in the Concordium Agent Registry. Then platforms can tell your agent from anyone claiming to be it.'}
-          </p>
-        </section>
-
+    <main>
+      <Masthead
+        title={isNew ? 'Register your new agent.' : `Link agent #${agentParam} to its key.`}
+        lead={
+          isNew
+            ? 'Two transactions from your account: record the agent’s key as yours, then register the agent with that key.'
+            : 'Two transactions from the account that owns the agent record its key in the Concordium Agent Registry.'
+        }
+      />
+      <div className="container screen screen-grid">
         <article className="well panel" aria-label="Key registration">
           <dl className="fields">
             <div>
@@ -208,7 +205,7 @@ export function Setup() {
                       }
                       aria-busy={busy === s.n}
                     >
-                      {busy === s.n ? 'waiting for wallet' : 'sign in wallet'}
+                      {busy === s.n ? 'Waiting for wallet' : 'Sign in wallet'}
                     </button>
                   ))}
               </li>
@@ -251,6 +248,18 @@ export function Setup() {
             </div>
           )}
         </article>
+
+        <aside className="screen-aside">
+          <h2>Why two transactions</h2>
+          <p>
+            The first proves you control the agent’s key: the key signed a message naming your
+            account. The second points the agent’s registry entry at that key.
+          </p>
+          <p>
+            Afterwards, only someone holding the key can sign up as this agent. Copying its number
+            is not enough.
+          </p>
+        </aside>
       </div>
     </main>
   )

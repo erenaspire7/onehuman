@@ -1,6 +1,6 @@
-/* Hallmark · shape: Long Document · genre: atmospheric · theme: Lumen (deal 2/3, seed onehuman-platforms-give-bigger-54f4·721c9b77·2026-11-22·r0) · job: sign up · draw: c1007b
- * hero: Banner, the page title over its text · nav: floating pill · footer: index columns · imagery: none, the docs are words and code · signature: a sidebar of the product's own concepts beside readable prose
- * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · lumen: night · v2.0.0 */
+/* Hallmark · shape: Long Document · genre: modern-minimal · theme: custom · job: sign up · idea: "one person becomes a different, unlinkable code on every platform" · vibe: "midnight ink, lime person, mint codes"
+ * paper: oklch(97.6% 0.008 250) · accent: oklch(88% 0.2 128) · display: Clash Grotesk · body: Switzer · hero: Banner, the page title over its text · nav: edge-aligned on the night band · footer: index columns · imagery: none, the docs are words and code · signature: a sidebar of the product's own concepts beside readable prose, code on night
+ * axes: light/grotesk-heavy/chromatic-lime · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, docs keep the docs shape on purpose; readers scan a sidebar and read a measure, so the craft goes into the reading */
 .docs {
   display: grid;
@@ -50,7 +50,7 @@
 .docs-nav a[aria-current='page'] {
   background: var(--color-paper-2);
   color: var(--color-ink);
-  box-shadow: inset var(--rule-hair) 0 0 var(--color-accent);
+  box-shadow: inset 3px 0 0 var(--color-accent-deep);
 }
 .docs-body {
   max-width: 40rem;
@@ -61,6 +61,7 @@
 }
 .docs-body h1 {
   font-size: var(--text-display-s);
+  line-height: 1;
   margin-bottom: var(--space-md);
 }
 .docs-body h2 {
@@ -97,12 +98,11 @@
 }
 .docs-body a {
   color: var(--color-ink);
-  text-decoration-color: var(--color-accent);
+  text-decoration-color: var(--color-accent-deep);
 }
 .docs-body :not(pre) > code {
   font: 400 0.875em var(--font-outlier);
   background: var(--color-paper-2);
-  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--space-2xs);
   padding: 0 var(--space-2xs);
   color: var(--color-ink);
@@ -112,15 +112,14 @@
   padding: var(--space-lg);
   overflow-x: auto;
   font: 400 var(--text-sm) / 1.65 var(--font-outlier);
-  color: var(--color-ink-2);
-  background: var(--color-paper-2);
-  border: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-on-night);
+  background: var(--color-night);
   border-radius: var(--radius-card);
 }
 .docs-body blockquote {
   margin: 0;
   padding: var(--space-md) var(--space-lg);
-  border-left: 2px solid var(--color-accent);
+  border-left: 3px solid var(--color-accent-deep);
   background: var(--color-paper-2);
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
 }
@@ -150,7 +149,7 @@
   display: grid;
   gap: var(--space-2xs);
   padding: var(--space-md) var(--space-lg);
-  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
   border-radius: var(--radius-card);
   text-decoration: none;
   transition: background-color var(--dur-micro) var(--ease-out);

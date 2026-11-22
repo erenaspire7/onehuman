@@ -1,8 +1,8 @@
-# api reference
+# API reference
 
 The verifier's HTTP API. Platform routes take the platform's API key as `Authorization: Bearer <key>`; the platform id comes from the key. Errors return `{ error, message }`.
 
-## platform routes
+## Platform routes
 
 | Method and path        | Body                                     | Returns                                                     |
 | ---------------------- | ---------------------------------------- | ----------------------------------------------------------- |
@@ -24,7 +24,7 @@ A session:
 }
 ```
 
-## approval routes
+## Approval routes
 
 Called by the approval page in the owner's browser.
 
@@ -35,7 +35,7 @@ Called by the approval page in the owner's browser.
 | `POST /v1/approvals/:id/request`      | none               | the wallet request, anchored on Concordium once per approval       |
 | `POST /v1/approvals/:id/presentation` | `{ presentation }` | the approval, verified                                             |
 
-## errors
+## Errors
 
 | Code                                                    | Status | Meaning                                                                       |
 | ------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Called by the approval page in the owner's browser.
 | `session_expired`                                       | 410    | Approval links last a day                                                     |
 | `proof_*`                                               | 422    | The wallet proof failed, with the reason                                      |
 
-## sdk
+## SDK
 
 `@onehuman/sdk` wraps these routes:
 

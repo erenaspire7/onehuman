@@ -1,12 +1,12 @@
-/* Hallmark · shape: Long Document · genre: atmospheric · theme: Lumen (deal 2/3, seed onehuman-platforms-give-bigger-54f4·721c9b77·2026-11-22·r0) · job: sign up · draw: c1007b
- * hero: Banner, the guide's head over the switcher · nav: floating pill · footer: colophon block · imagery: the SDK's own code · signature: four steps beside one large panel of the code that does each
- * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · lumen: night · v2.0.0 */
+/* Hallmark · shape: Night Masthead over a Switcher · genre: modern-minimal · theme: custom · job: sign up · idea: "one person becomes a different, unlinkable code on every platform" · vibe: "midnight ink, lime person, mint codes"
+ * paper: oklch(97.6% 0.008 250) · accent: oklch(88% 0.2 128) · display: Clash Grotesk · body: Switzer · hero: Banner, the guide's head on the night band · nav: edge-aligned on the night band · footer: index columns · imagery: the SDK's own code · signature: four steps beside one large night panel of the code that does each
+ * axes: light/grotesk-heavy/chromatic-lime · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: V, steps are the usual docs shape; set as a switcher so the code is one large panel, not four thin rows */
 /* Hallmark · dismissed 77 · the guide is a head, the four-step switcher and the guarantees; a docs page needs no more */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: V, steps are the usual docs shape; set them as a switcher so the code is one large panel, not four thin rows */
 .switcher {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--space-3xl);
+  gap: var(--space-2xl);
   align-items: stretch;
 }
 .tabs {
@@ -20,11 +20,12 @@
   align-items: baseline;
   text-align: left;
   padding: var(--space-md) var(--space-lg);
-  border: var(--rule-hair) solid transparent;
+  border: 0;
   border-radius: var(--radius-card);
   background: transparent;
   color: var(--color-muted);
-  font: 400 var(--text-xl) / 1.15 var(--font-display);
+  font: 600 var(--text-xl) / 1.15 var(--font-display);
+  letter-spacing: var(--tracking-display);
   cursor: pointer;
   transition:
     background-color var(--dur-micro) var(--ease-out),
@@ -42,14 +43,17 @@
 .tab:active {
   background: var(--color-paper-3);
 }
+.tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .tab[aria-selected='true'] {
   color: var(--color-ink);
-  border-color: var(--color-rule-2);
   background: var(--color-paper-2);
 }
 .tab-n {
-  font: 400 var(--text-xs) / 1 var(--font-outlier);
-  color: var(--color-accent);
+  font: 500 var(--text-sm) / 1 var(--font-outlier);
+  color: var(--color-accent-deep);
 }
 .step-panel {
   display: grid;
@@ -57,9 +61,28 @@
   gap: var(--space-xl);
   padding: var(--space-2xl);
   min-height: 420px;
+  background: var(--color-night);
+  color: var(--color-on-night);
+  border-radius: 20px;
 }
 .step-panel .lead {
-  color: var(--color-ink-2);
+  color: var(--color-on-night-2);
+}
+.step-panel pre.code {
+  padding: 0;
+  background: none;
+}
+.figure-value {
+  font: 600 clamp(5rem, 9vw, 8rem) / 0.9 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
+}
+.figure-value .unit {
+  display: block;
+  margin-top: var(--space-md);
+  font: 400 var(--text-md) / 1.4 var(--font-body);
+  letter-spacing: 0;
+  color: var(--color-on-night-2);
 }
 @media (max-width: 60rem) {
   .switcher {
@@ -70,11 +93,4 @@
     padding: var(--space-xl);
     min-height: 0;
   }
-}
-.tab:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.screen > .head-block:first-child {
-  margin-bottom: 0;
 }

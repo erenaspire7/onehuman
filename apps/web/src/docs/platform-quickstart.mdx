@@ -1,12 +1,12 @@
-# platform quickstart
+# Platform quickstart
 
 Four steps with `@onehuman/sdk`. Your sign-up flow stays as it is.
 
-## 1. keep the small trial for everyone
+## 1. Keep the small trial for everyone
 
 Create the account first, exactly as today. OneHuman never blocks a sign-up.
 
-## 2. hand agents a challenge
+## 2. Hand agents a challenge
 
 ```ts
 import { createOneHumanClient } from '@onehuman/sdk'
@@ -19,7 +19,7 @@ app.post('/v1/signup/challenge', async () => onehuman.createChallenge())
 
 The agent checks that `platformId` belongs to your site, then signs the challenge with its registry-linked key.
 
-## 3. open a session with the signed challenge
+## 3. Open a session with the signed challenge
 
 ```ts
 const session = await onehuman.openSession({ agentTokenId, challenge, signature })
@@ -31,7 +31,7 @@ else account.approvalUrl = session.approvalUrl // the agent shows this to its hu
 
 A sign-up whose signature doesn't match throws `OneHumanError` with code `agent_not_authenticated`. Keep that account on the small trial.
 
-## 4. allow one bigger trial per code
+## 4. Allow one bigger trial per code
 
 ```ts
 const { status, identifier } = await onehuman.getSession(account.sessionId)
@@ -44,6 +44,6 @@ if (status === 'verified') {
 
 Check pending sessions on the account's next request, or poll them; approvals arrive whenever the owner gets to them, within a day.
 
-## register your platform
+## Register your platform
 
 Each platform has an id, a display name, the origin of its sign-up, and an API key. Agents compare the origin with the site they are on before signing, so it must match where your sign-up lives.

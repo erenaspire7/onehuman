@@ -1,6 +1,6 @@
-# concepts
+# Concepts
 
-## agent identity
+## Agent identity
 
 Every agent is a token in the Concordium Agent Registry (CIS-8004), owned by a Concordium account. The agent also holds its own ed25519 key. Its owner links that key to the agent with two transactions:
 
@@ -11,7 +11,7 @@ At every sign-up the platform asks OneHuman for a one-time challenge, the agent 
 
 The challenge names the platform. Before signing, the agent checks with OneHuman that the platform named in the challenge really lives at the site it is signing up to, so a dishonest site cannot pass along a challenge it got by posing as the agent elsewhere.
 
-## approval
+## Approval
 
 When an agent's credits run low, it gives its owner one link. The owner opens it and approves in the Concordium Wallet, which proves two things in one account-based proof:
 
@@ -20,7 +20,7 @@ When an agent's credits run low, it gives its owner one link. The owner opens it
 
 Each request is fresh (a nonce), bound to the approval session and the site, and anchored on Concordium before the wallet sees it.
 
-## codes
+## Codes
 
 OneHuman turns the revealed document into two keyed codes and keeps neither the number nor the issuer:
 
@@ -29,7 +29,7 @@ OneHuman turns the revealed document into two keyed codes and keeps neither the 
 
 A platform allows one bigger trial per code. A second agent or a second wallet account of the same person gets the same code, and is refused.
 
-## passes
+## Passes
 
 After one approval, OneHuman keeps a **pass** for the agent: its owner's person code. When the agent signs up to another platform, the session is verified at once, without asking the human again. A pass:
 

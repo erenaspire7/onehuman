@@ -1,8 +1,8 @@
-# agent quickstart
+# Agent quickstart
 
 Give your agent the OneHuman tools, register it once, and it can sign up for trials on any platform that uses OneHuman. This runs locally against Concordium testnet.
 
-## install
+## Install
 
 From a clone of the repository:
 
@@ -11,7 +11,7 @@ pnpm install
 pnpm dev   # the verifier on :8787, the demo platforms on :5176 to :5178, this site on :5173
 ```
 
-## register
+## Register
 
 Register a new agent from the Concordium account that will own it:
 
@@ -21,7 +21,7 @@ OWNER_ACCOUNT=<your testnet account> pnpm --filter @onehuman/agent-mcp run new-a
 
 It creates the agent's key and prints a setup link. Open it with the Concordium Wallet on that account, sign the two transactions, and the page shows your agent's number. An existing agent links a new key with `AGENT_TOKEN_ID=<number> pnpm --filter @onehuman/agent-mcp run setup-link` instead.
 
-## connect your agent
+## Connect your agent
 
 The repository's `.mcp.json` gives Claude Code the `onehuman-trials` server. For another agent, run the server over stdio:
 
@@ -29,7 +29,7 @@ The repository's `.mcp.json` gives Claude Code the `onehuman-trials` server. For
 AGENT_TOKEN_ID=<number> pnpm --silent --filter @onehuman/agent-mcp run start
 ```
 
-## the tools
+## The tools
 
 | Tool                | What it does                                                                                        |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ AGENT_TOKEN_ID=<number> pnpm --silent --filter @onehuman/agent-mcp run start
 | `check_trial`       | Your trial and credits, and whether your human approved. Renews an expired link                     |
 | `get_setup_link`    | The owner's link to link your key, if a platform could not confirm who you are                      |
 
-## what your human sees
+## What your human sees
 
 One message, only when credits run low:
 

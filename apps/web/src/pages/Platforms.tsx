@@ -1,5 +1,7 @@
 // The integration guide for AI platforms, built around the SDK.
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { Masthead } from '../components/Layout.tsx'
 import './platforms.css'
 
 const STEPS = [
@@ -33,11 +35,18 @@ export function Platforms() {
   const [active, setActive] = useState(0)
   const step = STEPS[active]!
   return (
-    <main className="screen">
-      <section className="container head-block">
-        <h1>keep the generous trial, lose the farmers</h1>
-        <p className="lead">Four steps with the SDK. Your sign-up flow stays.</p>
-      </section>
+    <main>
+      <Masthead
+        title="Keep the generous trial. Lose the farmers."
+        lead="Four steps with the SDK. Your sign-up flow stays as it is."
+      >
+        <Link className="btn btn--primary" to="/docs/platform-quickstart">
+          Platform quickstart
+        </Link>
+        <Link className="btn btn--secondary" to="/savings">
+          Model your savings
+        </Link>
+      </Masthead>
 
       <section className="container section--s switcher" aria-label="Integration steps">
         <div className="tabs" role="tablist" aria-orientation="vertical">
@@ -60,13 +69,13 @@ export function Platforms() {
                 document.getElementById(`tab-${n}`)?.focus()
               }}
             >
-              <span className="tab-n">{i + 1}</span>
-              {s.title.toLowerCase()}
+              <span className="tab-n">{String(i + 1).padStart(2, '0')}</span>
+              {s.title}
             </button>
           ))}
         </div>
         <div
-          className="well step-panel"
+          className="step-panel"
           role="tabpanel"
           id="step-panel"
           aria-labelledby={`tab-${active}`}
@@ -77,17 +86,17 @@ export function Platforms() {
               <code>{step.code}</code>
             </pre>
           ) : (
-            <span className="figure-value">
+            <p className="figure-value">
               $1<span className="unit">for every sign-up, before anything else</span>
-            </span>
+            </p>
           )}
         </div>
       </section>
 
       <section className="container section split" aria-labelledby="rely">
         <div className="split-text">
-          <h2 id="rely">what you can rely on</h2>
-          <p className="lead">And what it doesn’t stop.</p>
+          <h2 id="rely">What you can rely on.</h2>
+          <p className="lead">And what OneHuman doesn’t stop.</p>
         </div>
         <dl className="well panel fields">
           <div>

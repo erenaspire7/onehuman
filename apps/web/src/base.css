@@ -39,31 +39,10 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: var(--display-weight, 700);
   font-synthesis: none;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.05;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
-}
-h1 {
-  max-width: 20ch;
-  font-size: var(--text-display);
-}
-h2 {
-  max-width: 30ch;
-  font-size: var(--text-section);
-}
-h3 {
-  max-width: 40ch;
-  font-size: var(--text-title);
-  line-height: 1.2;
-}
-.lead {
-  font-size: var(--text-lead);
-  line-height: 1.45;
-  max-width: 52ch;
 }
 p {
   margin: 0;
@@ -156,25 +135,4 @@ td.num {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-/* photographs: duotone paper ink-2 */
-[data-slot]:has(> img) {
-  isolation: isolate;
-  background: var(--color-ink-2);
-  outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
-  outline-offset: -1px;
-}
-[data-slot] > img {
-  z-index: 0;
-  filter: grayscale(1) contrast(1.08);
-  mix-blend-mode: multiply;
-}
-[data-slot]:has(> img)::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--color-paper);
-  mix-blend-mode: lighten;
-  pointer-events: none;
 }

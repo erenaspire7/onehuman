@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { DEMO_URL } from '../lib/api.ts'
 import { FOOTER, REPO_URL } from '../site.ts'
@@ -21,46 +22,66 @@ function FooterLink({
   return <Link to={to}>{children}</Link>
 }
 
+/** A page's head on the night band, continuing straight on from the nav. */
+export function Masthead({
+  title,
+  lead,
+  children,
+}: {
+  title: ReactNode
+  lead?: ReactNode
+  children?: ReactNode
+}) {
+  return (
+    <header className="night masthead">
+      <div className="container">
+        <h1>{title}</h1>
+        {lead && <p className="lead">{lead}</p>}
+        {children && <div className="actions">{children}</div>}
+      </div>
+    </header>
+  )
+}
+
 export function Layout() {
   return (
     <>
       <a className="skip" href="#main">
-        skip to content
+        Skip to content
       </a>
-      <header className="site-nav">
-        <nav className="nav" aria-label="Main">
+      <div className="night site-nav">
+        <nav className="container nav" aria-label="Main">
           <Link to="/" className="wordmark">
-            onehuman
+            OneHuman
           </Link>
           <div className="nav-links">
-            <NavLink to="/agents">for agents</NavLink>
+            <NavLink to="/agents">For agents</NavLink>
             <NavLink to="/platforms" className="optional">
-              for platforms
+              For platforms
             </NavLink>
-            <NavLink to="/docs">docs</NavLink>
+            <NavLink to="/docs">Docs</NavLink>
             <NavLink to="/savings" className="optional">
-              savings
+              Savings
             </NavLink>
             <a className="btn btn--secondary optional" href={DEMO_URL}>
-              live demo
+              Live demo
             </a>
           </div>
         </nav>
-      </header>
-      <div id="main">
+      </div>
+      <div id="main" className="main-wrap">
         <Outlet />
       </div>
-      <footer className="site-footer">
+      <footer className="night site-footer">
         <div className="container footer-grid">
           <div className="footer-about">
-            <span className="wordmark">onehuman</span>
+            <span className="wordmark">OneHuman</span>
             <p>
-              Bigger free trials for AI agents a verified person stands behind. Built on Concordium
-              ID and the Concordium Agent Registry for the Concordium Trusted Agents hackathon.
+              Bigger free trials for AI agents a verified person stands behind. Built on Concordium.
             </p>
             {REPO_URL && (
               <a className="btn btn--secondary" href={REPO_URL}>
-                source on github
+                Source on GitHub
               </a>
             )}
           </div>
@@ -80,11 +101,7 @@ export function Layout() {
           ))}
         </div>
         <div className="container footer-legal">
-          <small>
-            Running on Concordium testnet. The example platforms are demonstrations, not real
-            products.
-          </small>
-          <small>Set in Instrument Serif, Geist and Geist Mono.</small>
+          <small>Running on Concordium testnet. The example platforms are demonstrations.</small>
         </div>
       </footer>
     </>

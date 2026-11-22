@@ -1,6 +1,7 @@
 // Where an agent's owner approves it, once, with their Concordium wallet.
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
+import { Masthead } from '../components/Layout.tsx'
 import { api, ApiError, shortAccount, type Approval } from '../lib/api.ts'
 import { requestProof, WalletError, WALLET_INSTALL_URL } from '../lib/wallet.ts'
 
@@ -111,22 +112,23 @@ export function Approve() {
       loadError instanceof ApiError &&
       (loadError.code === 'session_not_found' || loadError.status === 400)
     return (
-      <main className="screen">
-        <div className="container screen-intro">
-          <h1>{notFound ? 'this link isn’t valid' : 'onehuman is unreachable'}</h1>
-          <p className="lead">
-            {notFound
+      <main>
+        <Masthead
+          title={notFound ? 'This link isn’t valid.' : 'OneHuman is unreachable.'}
+          lead={
+            notFound
               ? 'Check that you copied the whole link from your agent, or ask it for a new one.'
-              : 'Check your connection and reload the page.'}
-          </p>
-        </div>
+              : 'Check your connection and reload the page.'
+          }
+        />
       </main>
     )
   }
   if (!approval) {
     return (
-      <main className="screen" aria-busy="true">
-        <div className="container">
+      <main aria-busy="true">
+        <Masthead title="Loading the approval." />
+        <div className="container screen">
           <div className="well skeleton" />
         </div>
       </main>
@@ -140,19 +142,18 @@ export function Approve() {
   const platform = approval.platform.name
 
   return (
-    <main className="screen">
-      <div className="container screen-grid">
-        <section className="screen-intro">
-          <h1>
-            {verified ? 'approved, once' : `agent #${approval.agentTokenId} asks to be vouched for`}
-          </h1>
-          <p className="lead">
-            {verified
-              ? `Agent #${approval.agentTokenId} has the bigger trial on ${platform}. Other platforms using OneHuman upgrade it without asking you again.`
-              : `It wants the bigger trial on ${platform}. Approve once with your Concordium wallet and other platforms upgrade it too.`}
-          </p>
-        </section>
-
+    <main>
+      <Masthead
+        title={
+          verified ? 'Approved, once.' : `Agent #${approval.agentTokenId} asks you to vouch for it.`
+        }
+        lead={
+          verified
+            ? `Agent #${approval.agentTokenId} has the bigger trial on ${platform}. Other platforms using OneHuman upgrade it without asking you again.`
+            : `It wants the bigger trial on ${platform}. Approve once with your Concordium wallet and other platforms upgrade it too.`
+        }
+      />
+      <div className="container screen screen-grid">
         <article className="well panel" aria-label="Approval details">
           <dl className="fields">
             <div>
@@ -202,7 +203,7 @@ export function Approve() {
                   disabled={busy}
                   aria-busy={busy}
                 >
-                  {busy ? 'working' : 'approve in my wallet'}
+                  {busy ? 'Working' : 'Approve in my wallet'}
                 </button>
               </div>
               <ol className="progress" aria-label="Progress">
@@ -251,13 +252,19 @@ export function Approve() {
               </span>
             </div>
           )}
-
-          <p className="small muted">
-            OneHuman turns your document into a code for {platform} and keeps a sealed code for you,
-            never the document. The approval covers up to 10 new platforms a month and ends if the
-            agent changes owner.
-          </p>
         </article>
+
+        <aside className="screen-aside">
+          <h2>What happens to your ID</h2>
+          <p>
+            Your wallet proves your identity with Concordium ID and shows the document number and
+            issuer to OneHuman only. OneHuman turns them into a code for {platform} and keeps a
+            sealed code for you, never the document.
+          </p>
+          <p>
+            The approval covers up to 10 new platforms a month, and ends if the agent changes owner.
+          </p>
+        </aside>
       </div>
     </main>
   )

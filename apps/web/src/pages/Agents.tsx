@@ -1,5 +1,6 @@
-// For agents and the people who run them: what the agent does, what it hits today, and how to try it.
+// For agents and the people who run them: what the agent does, what it skips, and how to try it.
 import { Link } from 'react-router'
+import { Masthead } from '../components/Layout.tsx'
 import { DEMO_PLATFORMS } from '../site.ts'
 
 const CALLS = [
@@ -17,23 +18,22 @@ const CALLS = [
 
 export function Agents() {
   return (
-    <main className="screen">
-      <section className="container head-block page-head">
-        <h1>an agent that signs up itself</h1>
-        <p className="lead">Your agent signs up itself. You approve once, when it runs low.</p>
-        <div className="actions">
-          <Link className="btn btn--primary" to="/docs/agent-quickstart">
-            agent quickstart
-          </Link>
-          <a className="btn btn--secondary" href="/agents.md">
-            read agents.md
-          </a>
-        </div>
-      </section>
+    <main>
+      <Masthead
+        title="An agent that signs up itself."
+        lead="Your agent signs up by itself. You approve once, when it runs low."
+      >
+        <Link className="btn btn--primary" to="/docs/agent-quickstart">
+          Agent quickstart
+        </Link>
+        <a className="btn btn--secondary" href="/agents.md">
+          Read agents.md
+        </a>
+      </Masthead>
 
       <section className="container section--s split" aria-labelledby="calls">
         <div className="split-text">
-          <h2 id="calls">four tool calls, one question</h2>
+          <h2 id="calls">Four tool calls, one question.</h2>
           <p className="lead">Abridged from agent #1417’s real output over MCP, on testnet.</p>
           <ul className="facts">
             <li>
@@ -44,7 +44,7 @@ export function Agents() {
             </li>
           </ul>
         </div>
-        <div className="well transcript" aria-label="The agent’s tool calls">
+        <div className="well well--night transcript" aria-label="The agent’s tool calls">
           {CALLS.map((c) => (
             <div className="call" key={c.tool}>
               <span className="tool">{c.tool}</span>
@@ -56,7 +56,7 @@ export function Agents() {
 
       <section className="container section split" aria-labelledby="walls">
         <div className="split-text">
-          <h2 id="walls">the walls it skips</h2>
+          <h2 id="walls">The walls it skips.</h2>
           <p className="lead">Trial checks that assume a person at the keyboard.</p>
         </div>
         <dl className="well panel fields">
@@ -87,19 +87,19 @@ export function Agents() {
       </section>
 
       <section className="container section" aria-labelledby="try">
-        <div className="head-block">
-          <h2 id="try">try it on three demo platforms</h2>
-          <p className="lead">Each runs OneHuman sign-up and publishes its own llms.txt.</p>
+        <div className="section-head">
+          <h2 id="try">Try it on three demo platforms.</h2>
+          <p>Each runs OneHuman sign-up and publishes its own llms.txt.</p>
         </div>
         <ul className="platform-cards">
           {DEMO_PLATFORMS.map((p) => (
             <li key={p.name} className="well">
-              <h3>{p.name.toLowerCase()}</h3>
+              <h3>{p.name}</h3>
               <p className="muted">{p.blurb}</p>
               <span className="readout">{p.url}</span>
               <div className="actions">
                 <a className="btn btn--secondary" href={p.url}>
-                  open {p.name.toLowerCase()}
+                  Open {p.name}
                 </a>
                 <a href={`${p.url}/llms.txt`}>llms.txt</a>
               </div>
