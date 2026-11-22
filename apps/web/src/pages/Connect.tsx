@@ -18,7 +18,11 @@ const remembered = () => {
 const APPS = [
   {
     name: 'The Claude app',
-    steps: ['Open Settings, then Connectors.', 'Choose Add custom connector.', 'Paste your link.'],
+    steps: [
+      'Open Settings, then Connectors.',
+      'Choose Add custom connector, and paste your link.',
+      'Make it available to new chats, then start a new chat.',
+    ],
   },
   {
     name: 'ChatGPT',
