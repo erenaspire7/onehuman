@@ -7,6 +7,8 @@ with real answers from Workers AI) and the dashboard. The hosted connector works
 Claude app added the connector, the person vouched once in their wallet (agent #1419), and Claude
 signed up on Nimbus and used it.
 
+**Ideas.** Features to make it better to use are in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
+
 **Decided.** The pitch is for everyone (ChatGPT and Claude app users), not just developers. The
 video is 3 minutes at most, voiced with ElevenLabs.
 
