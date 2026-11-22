@@ -21,7 +21,7 @@ const APPS = [
     steps: [
       'Open Settings, then Connectors.',
       'Choose Add custom connector, and paste your link.',
-      'Make it available to new chats, then start a new chat.',
+      'In Capabilities, set Connectors in new chats to “At the start of every chat”, then start a new chat.',
     ],
   },
   {
