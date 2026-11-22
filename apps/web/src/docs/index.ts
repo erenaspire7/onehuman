@@ -12,6 +12,12 @@ export const DOCS: DocPage[] = [
   { slug: '', title: 'Overview', section: 'Start', load: () => import('./overview.mdx') },
   { slug: 'concepts', title: 'Concepts', section: 'Start', load: () => import('./concepts.mdx') },
   {
+    slug: 'adoption',
+    title: 'Ease of adoption',
+    section: 'Start',
+    load: () => import('./adoption.mdx'),
+  },
+  {
     slug: 'agent-quickstart',
     title: 'Agent quickstart',
     section: 'Guides',

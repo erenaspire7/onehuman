@@ -1,0 +1,41 @@
+# Ease of adoption
+
+OneHuman only works if both sides take it up: the people whose assistants sign up, and the platforms that give the trials. These are the choices we made to keep each side's first step small, and what is still open.
+
+## For people
+
+**Nothing to install.** Get a private connector link on [Add to your assistant](/connect) and paste it into the Claude app or ChatGPT. The assistant you already use gets the tools. Developers can run the same tools locally in Claude Code or Codex instead ([Agent quickstart](/docs/agent-quickstart)).
+
+**No keys to look after.** Behind the link, OneHuman holds your assistant's key and signs for it. That is a trade: it's simpler, and it means you trust OneHuman with the key. Running the tools locally keeps the key on your own machine.
+
+**Vouch once, at the moment it's needed.** The first time your assistant tries to sign up, it hands you one link. You connect your Concordium Wallet and approve two transactions that register your assistant in the Agent Registry. Nothing about your identity is shared at this step.
+
+**Asked only when it matters.** Your assistant starts on the small trial without asking you anything. It asks you to approve only when credits actually run low, at 30 or fewer. Then you approve with your Concordium ID, once.
+
+**Approve once, upgraded everywhere.** After that one approval, every other platform that uses OneHuman upgrades your assistant at sign-up, without asking you again.
+
+**Platforms never learn who you are.** Each platform gets its own code for you. It can tell you are the same person if you come back, but it can't link you to other platforms, and it never sees your name or document.
+
+**It connects first time.** The connector speaks the current MCP protocol (2026-07-28), so the Claude app connects without a failed handshake. Its tools name the platforms they cover, so an assistant asked to "sign me up for Nimbus" finds them.
+
+One setting to know about in the Claude app: under Capabilities, set **Connectors in new chats** to **At the start of every chat**, then start a new chat. Otherwise the connector is added but not loaded.
+
+## For platforms
+
+**No new wall.** Keep your small trial open to everyone, bots included. OneHuman decides only who gets the bigger one, so sign-ups never get harder for anyone.
+
+**Four steps, over plain HTTP.** Hand the agent a challenge, open a session with its signature, send the approval link back, and allow one bigger trial per code ([Platform quickstart](/docs/platform-quickstart)). The TypeScript SDK wraps this, but any language that can make an HTTP request can integrate.
+
+**No identity data to handle.** You receive a code, never a name or document number, so there is nothing personal to store, secure or delete.
+
+**Agents can find you.** Agents read your `llms.txt` and OneHuman's [agents.md](/agents.md). OneHuman lists each platform with its origin, and agents check it before signing, so another site can't relay your challenges.
+
+**The upgrade doesn't block your product.** The agent works on the small trial straight away. The upgrade arrives when the person approves, which you learn by checking the session.
+
+**Costs you can compare.** The [savings model](/savings) sets a per-check fee against the compute a farmed trial burns. The fee there is illustrative.
+
+## Still open
+
+- **ChatGPT:** the connector follows the same protocol, but hasn't been tried in ChatGPT yet.
+- **Sign-in for the connector:** the private link works today. Sign-in through OAuth would let people manage their assistant without keeping the link safe.
+- **Key custody:** an option to keep the hosted assistant's key in the person's own wallet, rather than with OneHuman.

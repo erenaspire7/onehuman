@@ -20,6 +20,13 @@ Make sure everything the video shows is finished before the script settles.
       watch the $5 tile light up, then sign up on Quill and get the instant upgrade.
 - [ ] Check ChatGPT can add the connector too (developer mode, no authentication).
 - [ ] Look for any other gaps the run turns up.
+- [x] A docs page on ease of adoption for both sides (`/docs/adoption`).
+- [ ] **Decide: Ragnarok as a real platform.** It would replace Atlas: a real product with a real
+      "Sign in with GitHub" wall and real compute per trial. It would get a OneHuman sign-up path
+      next to GitHub (over plain HTTP from FastAPI) and a daily cap, and the connector would get
+      Ragnarok tools (add a document by URL, ask the library). About a day across both repos.
+- [ ] A UI refresh in a Linear / Vercel style, keeping the colour scheme. After the Ragnarok
+      decision, since that changes pages.
 
 ## 2. Script
 
