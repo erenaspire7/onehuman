@@ -9,3 +9,6 @@ out/
 coverage/
 data/
 *.pem
+
+# Private: draft answers for the hackathon submission form
+SUBMISSION.md
