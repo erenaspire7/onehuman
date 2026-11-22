@@ -1,0 +1,23 @@
+{
+  "name": "@onehuman/chain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Everything OneHuman reads from or writes to Concordium: the Agent Registry, wallet proofs and request anchors.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@onehuman/config": "workspace:*"
+  },
+  "dependencies": {
+    "@concordium/web-sdk": "12.0.2",
+    "@onehuman/core": "workspace:*"
+  }
+}

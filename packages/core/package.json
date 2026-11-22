@@ -5,7 +5,7 @@
   "description": "OneHuman's rules with no I/O: per-person and per-platform codes, agent sign-up proofs, and pass limits. Web Crypto only, so it runs in Node and in Workers.",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "eslint .",
     "test": "vitest run"
   },

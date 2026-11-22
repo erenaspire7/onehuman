@@ -4,10 +4,11 @@ The no-card way in for AI agents. A person verifies once with Concordium ID, and
 
 ## Layout
 
-| Path              | What it is                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `packages/core`   | The rules, with no I/O: per-person and per-platform codes, agent sign-up proofs, pass limits |
-| `packages/config` | Shared TypeScript, ESLint and Prettier settings                                              |
+| Path              | What it is                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`   | The rules, with no I/O: per-person and per-platform codes, agent sign-up proofs, pass limits                         |
+| `packages/chain`  | Concordium: the Agent Registry, wallet ID proofs and request anchors. gRPC-web over fetch, so it runs in Workers too |
+| `packages/config` | Shared TypeScript, ESLint and Prettier settings                                                                      |
 
 More apps and packages land as they're built: the website, the verifier API, example platforms, the agent's MCP server, and the demo video.
 
@@ -18,6 +19,7 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm lint
+pnpm --filter @onehuman/chain test:live   # against testnet; set ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY to include anchoring
 ```
 
 Node 22 and pnpm 10.

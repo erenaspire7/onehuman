@@ -45,6 +45,8 @@ export async function verifyAgentSignature(
 export interface AgentKey {
   publicKeyHex: string
   sign(message: string): Promise<string>
+  /** Signs raw bytes, such as the Agent Registry's key-registration bytes. */
+  signBytes(bytes: Uint8Array<ArrayBuffer>): Promise<string>
   /** PKCS#8, for saving the key between runs. */
   exportPrivateKey(): Promise<Uint8Array>
 }
@@ -55,6 +57,9 @@ async function fromKeyPair(privateKey: CryptoKey, publicKey: CryptoKey): Promise
     publicKeyHex,
     async sign(message) {
       return toHex(new Uint8Array(await crypto.subtle.sign('Ed25519', privateKey, utf8(message))))
+    },
+    async signBytes(bytes) {
+      return toHex(new Uint8Array(await crypto.subtle.sign('Ed25519', privateKey, bytes)))
     },
     async exportPrivateKey() {
       return new Uint8Array(await crypto.subtle.exportKey('pkcs8', privateKey))

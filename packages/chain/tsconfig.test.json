@@ -1,0 +1,7 @@
+{
+  "extends": "@onehuman/config/tsconfig/node.json",
+  "include": ["test", "*.ts"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"]
+  }
+}

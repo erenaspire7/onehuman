@@ -1,0 +1,48 @@
+{
+  "type": ["VerifiablePresentation", "ConcordiumVerifiablePresentationV1"],
+  "presentationContext": {
+    "type": "ConcordiumContextInformationV1",
+    "given": [
+      {
+        "label": "Nonce",
+        "context": "923b3ef92e03df0578e0049a76950027ba1a4f64a22f6186c642b728c83a2e20"
+      },
+      { "label": "ConnectionID", "context": "64d950a7-72ff-4ad4-830d-ba1da00a26ad" },
+      { "label": "ResourceID", "context": "http://localhost:5174" },
+      { "label": "ContextString", "context": "OneHuman wallet reveal spike" }
+    ],
+    "requested": [
+      {
+        "label": "BlockHash",
+        "context": "3dc4192b102e056c1ef56d78955e717c32cbca94973506ab883c0f22602c7890"
+      }
+    ]
+  },
+  "verifiableCredential": [
+    {
+      "type": [
+        "VerifiableCredential",
+        "ConcordiumVerifiableCredentialV1",
+        "ConcordiumAccountBasedCredential"
+      ],
+      "credentialSubject": {
+        "id": "did:ccd:testnet:cred:ab1cbb15c72896a90f96ce97f49a8b9e16c2264ac4a94cee39ab37999883b9a4eec518ca40f55f0f847a4ad0a612f2f4",
+        "statement": [
+          { "type": "AttributeValue", "attributeTag": "idDocNo", "attributeValue": "12345" },
+          { "type": "AttributeValue", "attributeTag": "idDocIssuer", "attributeValue": "DK" }
+        ]
+      },
+      "issuer": "did:ccd:testnet:idp:0",
+      "proof": {
+        "created": "2026-11-04T01:38:40.008Z",
+        "proofValue": "000000000000000200ff03190ae4056eaf6de7c03d03aeba0643d7a18c887e9db244bd21fb1403174542409931e3eb11eb98451a8093e7cd07f966dedf35bbf7a34ca34d0e59fcf32f0088ef7e692a2c371ce6a974d1a4b10a05101cc9054c8f5a2c5273eb5f78a1dfd563c54b3f90ab1cdd3c5663f93e194f691c456308bb78fc3aade606fcc48a066c",
+        "type": "ConcordiumZKProofV4"
+      }
+    }
+  ],
+  "proof": {
+    "created": "2026-11-04T01:38:40.008Z",
+    "proofValue": "",
+    "type": "ConcordiumWeakLinkingProofV1"
+  }
+}
