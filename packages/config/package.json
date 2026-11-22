@@ -1,0 +1,11 @@
+{
+  "name": "@onehuman/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./prettier": "./prettier.json",
+    "./eslint": "./eslint.js",
+    "./tsconfig/*.json": "./tsconfig/*.json"
+  }
+}

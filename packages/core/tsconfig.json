@@ -1,0 +1,4 @@
+{
+  "extends": "@onehuman/config/tsconfig/web-runtime.json",
+  "include": ["src"]
+}
