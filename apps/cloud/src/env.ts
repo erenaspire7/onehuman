@@ -2,6 +2,7 @@
 export interface Env {
   WORLD: DurableObjectNamespace
   ASSETS: Fetcher
+  AI: Ai
   /** This Worker's own origin: the site, the API and the connector. */
   WEB_ORIGIN: string
   /** The live demo dashboard's origin. */

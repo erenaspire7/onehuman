@@ -12,6 +12,7 @@ import { readConfig } from '@onehuman/verifier/config'
 import { createMemoryStore, type StoreSnapshot } from '@onehuman/verifier/store'
 import { createOneHumanClient } from '@onehuman/sdk'
 import dashboardPage from '../../examples/public/dashboard.html'
+import { createAnswerer, type Usage } from './ai.ts'
 import { createConnector, type Connection } from './connector.ts'
 import { demoPlatforms, type Env } from './env.ts'
 
@@ -54,6 +55,8 @@ export class World extends DurableObject<Env> {
     const verifier = await buildApp(readConfig(env as unknown as Record<string, string>), store)
 
     // ---- The demo platforms ----
+    const usage: Usage = (await storage.get<Usage>('ai-usage')) ?? { day: '', calls: 0 }
+    const answerFor = createAnswerer(env.AI, usage)
     const products: Product[] = []
     for (const p of platforms) {
       const product = createProduct({
@@ -65,6 +68,7 @@ export class World extends DurableObject<Env> {
           platformId: p.id,
           fetch: localFetch,
         }),
+        answer: answerFor(p.id),
       })
       const snapshot = await storage.get<ProductSnapshot>(`product:${p.id}`)
       if (snapshot) product.load(snapshot)
@@ -122,6 +126,7 @@ export class World extends DurableObject<Env> {
       await put('verifier', store.snapshot())
       for (const product of products) await put(`product:${product.id}`, product.snapshot())
       await put('connections', [...connections.values()])
+      await put('ai-usage', usage)
     }
     await this.save()
 

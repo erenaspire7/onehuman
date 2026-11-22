@@ -58,7 +58,8 @@ export interface AgentProof {
 
 export class ProductError extends Error {
   constructor(
-    readonly code: 'unauthorized' | 'out_of_credits' | 'not_an_agent' | 'nothing_to_renew',
+    readonly code:
+      'unauthorized' | 'out_of_credits' | 'not_an_agent' | 'nothing_to_renew' | 'unavailable',
     message: string = code,
   ) {
     super(message)
@@ -70,11 +71,14 @@ export function createProduct({
   name,
   onehuman,
   now = Date.now,
+  answer,
 }: {
   id: string
   name: string
   onehuman: OneHumanClient
   now?: () => number
+  /** The product's real work, such as a model call. Without it, answers are placeholders. */
+  answer?: (prompt: string) => Promise<string>
 }) {
   const accounts = new Map<string, Account>()
   /** OneHuman's code for each person who already has a big trial here, and their account. */
@@ -206,11 +210,18 @@ export function createProduct({
       await refresh(account)
       if (account.granted - account.spent < TRIALS.costPerCall)
         throw new ProductError('out_of_credits')
+      // Charged up front so parallel calls can't overspend; refunded if the work fails.
       account.spent += TRIALS.costPerCall
-      return {
-        output: `${name} says: here is a pretend answer to "${prompt.slice(0, 120)}".`,
-        ...view(account),
+      let output: string
+      try {
+        output = answer
+          ? await answer(prompt)
+          : `${name} says: here is a pretend answer to "${prompt.slice(0, 120)}".`
+      } catch {
+        account.spent -= TRIALS.costPerCall
+        throw new ProductError('unavailable')
       }
+      return { output, ...view(account) }
     },
 
     /** Checks every pending approval with OneHuman, so upgrades show without waiting for the agent. */

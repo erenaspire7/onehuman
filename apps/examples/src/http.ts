@@ -9,6 +9,7 @@ const STATUS = {
   out_of_credits: 402,
   not_an_agent: 400,
   nothing_to_renew: 409,
+  unavailable: 503,
 } as const
 
 function apiKey(c: Context): string {
