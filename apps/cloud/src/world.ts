@@ -68,7 +68,8 @@ export class World extends DurableObject<Env> {
           platformId: p.id,
           fetch: localFetch,
         }),
-        answer: answerFor(p.id),
+        // AI_ANSWERS=off (in .dev.vars) keeps local farming runs off the Workers AI allowance.
+        answer: env.AI_ANSWERS === 'off' ? undefined : answerFor(p.id),
       })
       const snapshot = await storage.get<ProductSnapshot>(`product:${p.id}`)
       if (snapshot) product.load(snapshot)

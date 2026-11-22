@@ -8,12 +8,13 @@ body {
   overflow-x: clip;
 }
 html {
-  scrollbar-color: var(--color-muted) var(--color-paper);
+  scrollbar-color: var(--color-night-line) var(--color-night);
+  color-scheme: dark;
   scroll-padding-top: var(--space-3xl);
 }
 body {
   margin: 0;
-  background: var(--color-paper);
+  background: var(--color-night);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);

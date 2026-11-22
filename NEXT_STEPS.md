@@ -25,8 +25,10 @@ Make sure everything the video shows is finished before the script settles.
       "Sign in with GitHub" wall and real compute per trial. It would get a OneHuman sign-up path
       next to GitHub (over plain HTTP from FastAPI) and a daily cap, and the connector would get
       Ragnarok tools (add a document by URL, ask the library). About a day across both repos.
-- [ ] A UI refresh in a Linear / Vercel style, keeping the colour scheme. After the Ragnarok
-      decision, since that changes pages.
+- [x] A UI refresh in a Linear / Vercel style, keeping the colour scheme: dark-first midnight,
+      hairline surfaces, a sticky blurred nav. The dashboard and the homepage captures match.
+- [ ] Before filming, decide how farming runs use Workers AI: 50 bots spend about 500 calls,
+      roughly a day of the free allowance and more than the 400-a-day cap.
 
 ## 2. Script
 

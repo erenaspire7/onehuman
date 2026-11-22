@@ -16,9 +16,9 @@
   --text-xl: 1.5625rem;
   --text-2xl: 1.953rem;
   --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
-  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-display-s: clamp(2rem, 2.6vw + 0.75rem, 3rem);
+  --text-display: clamp(2.5rem, 3.6vw + 0.75rem, 4.25rem);
+  --text-section: clamp(1.875rem, 2vw + 0.75rem, 2.75rem);
   --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
   --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -27,10 +27,9 @@
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27);
-  --color-success: oklch(50% 0.12 150);
-  --container: 1440px;
-  --gutter: 64px;
+  --color-success: oklch(78% 0.14 150);
+  --container: 1200px;
+  --gutter: 32px;
   --gap-columns: 32px;
   --section-gap-s: 120px;
   --section-gap: 144px;
@@ -43,37 +42,43 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
-  --color-paper: oklch(97.6% 0.008 250);
-  --color-paper-2: oklch(94% 0.016 252);
-  --color-paper-3: oklch(90.5% 0.02 252);
-  --color-ink: oklch(22% 0.05 262);
-  --color-ink-2: oklch(37% 0.045 262);
-  --color-muted: oklch(50% 0.035 260);
-  --color-rule: oklch(87.5% 0.02 252);
-  /* Night: the masthead band every page opens on. */
-  --color-night: oklch(24% 0.075 263);
-  --color-night-2: oklch(30.5% 0.085 263);
-  --color-night-line: oklch(41% 0.08 263);
-  --color-on-night: oklch(96% 0.012 250);
-  --color-on-night-2: oklch(81% 0.04 255);
-  /* Lime is the person and the action: fills on paper, fills and text on night. */
+  /* Dark-first, Linear and Vercel style: the midnight is the canvas, surfaces lift off it by a
+     few steps of lightness, and hairlines do the separating that fills used to. */
+  --color-night: oklch(16.5% 0.042 264);
+  --color-night-2: oklch(20.5% 0.05 264);
+  --color-night-line: oklch(29% 0.05 264);
+  --color-on-night: oklch(96.5% 0.01 250);
+  --color-on-night-2: oklch(76% 0.03 256);
+  /* The old paper names now mean raised surfaces, so every component follows the canvas. */
+  --color-paper: oklch(19% 0.047 264);
+  --color-paper-2: oklch(21.5% 0.052 264);
+  --color-paper-3: oklch(25% 0.056 264);
+  --color-ink: var(--color-on-night);
+  --color-ink-2: oklch(79% 0.028 256);
+  --color-muted: oklch(63% 0.035 258);
+  --color-rule: oklch(100% 0 0 / 0.08);
+  --color-rule-strong: oklch(100% 0 0 / 0.14);
+  --surface: linear-gradient(180deg, oklch(100% 0 0 / 0.04), oklch(100% 0 0 / 0.015));
+  /* Lime is the person and the action. On midnight it reads as text too. */
   --color-accent: oklch(88% 0.2 128);
-  --color-accent-hover: oklch(82% 0.19 128);
-  --color-accent-ink: oklch(22% 0.05 262);
-  --color-accent-deep: oklch(50% 0.15 135);
+  --color-accent-hover: oklch(92% 0.17 128);
+  --color-accent-ink: oklch(18% 0.045 264);
+  --color-accent-deep: var(--color-accent);
   /* Mint is data: the codes and live state. */
   --color-code: oklch(85% 0.12 170);
-  --color-code-deep: oklch(46% 0.1 170);
-  --color-focus: oklch(50% 0.15 135);
+  --color-code-deep: var(--color-code);
+  --color-focus: oklch(88% 0.2 128);
   --color-focus-night: oklch(88% 0.2 128);
-  --color-error-night: oklch(76% 0.14 25);
-  --font-display: 'Clash Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --color-error: oklch(72% 0.15 25);
+  --color-error-night: oklch(72% 0.15 25);
+  --font-display: 'Switzer', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Switzer', ui-sans-serif, system-ui, sans-serif;
   --font-outlier: 'JetBrains Mono', ui-monospace, monospace;
-  --radius-card: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.03em;
+  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.04) inset, 0 16px 40px -24px oklch(5% 0.03 264 / 0.8);
+  --tracking-display: -0.04em;
   --display-weight: 600;
 }

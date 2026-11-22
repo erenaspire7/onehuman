@@ -1,8 +1,5 @@
-/* Hallmark · shape: Night Masthead over a Switcher · genre: modern-minimal · theme: custom · job: sign up · idea: "one person becomes a different, unlinkable code on every platform" · vibe: "midnight ink, lime person, mint codes"
- * paper: oklch(97.6% 0.008 250) · accent: oklch(88% 0.2 128) · display: Clash Grotesk · body: Switzer · hero: Banner, the guide's head on the night band · nav: edge-aligned on the night band · footer: index columns · imagery: the SDK's own code · signature: four steps beside one large night panel of the code that does each
- * axes: light/grotesk-heavy/chromatic-lime · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: V, steps are the usual docs shape; set as a switcher so the code is one large panel, not four thin rows */
-/* Hallmark · dismissed 77 · the guide is a head, the four-step switcher and the guarantees; a docs page needs no more */
+/* Platforms: the four integration steps as a switcher beside one large panel of the code that
+ * does each step, on the dark canvas. */
 .switcher {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -20,11 +17,11 @@
   align-items: baseline;
   text-align: left;
   padding: var(--space-md) var(--space-lg);
-  border: 0;
-  border-radius: var(--radius-card);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-muted);
-  font: 600 var(--text-xl) / 1.15 var(--font-display);
+  font: 500 var(--text-lg) / 1.2 var(--font-display);
   letter-spacing: var(--tracking-display);
   cursor: pointer;
   transition:
@@ -49,7 +46,8 @@
 }
 .tab[aria-selected='true'] {
   color: var(--color-ink);
-  background: var(--color-paper-2);
+  background: oklch(100% 0 0 / 0.05);
+  border-color: var(--color-rule);
 }
 .tab-n {
   font: 500 var(--text-sm) / 1 var(--font-outlier);
@@ -61,9 +59,13 @@
   gap: var(--space-xl);
   padding: var(--space-2xl);
   min-height: 420px;
-  background: var(--color-night);
+  background:
+    radial-gradient(80% 60% at 50% 0%, oklch(46% 0.15 264 / 0.35), transparent 70%), var(--surface),
+    var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  box-shadow: var(--shadow-card);
   color: var(--color-on-night);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
 }
 .step-panel .lead {
   color: var(--color-on-night-2);
@@ -73,7 +75,7 @@
   background: none;
 }
 .figure-value {
-  font: 600 clamp(5rem, 9vw, 8rem) / 0.9 var(--font-display);
+  font: 600 clamp(4rem, 7vw, 6.5rem) / 0.9 var(--font-display);
   letter-spacing: -0.04em;
   color: var(--color-accent);
 }

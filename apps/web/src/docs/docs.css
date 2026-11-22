@@ -1,7 +1,5 @@
-/* Hallmark · shape: Long Document · genre: modern-minimal · theme: custom · job: sign up · idea: "one person becomes a different, unlinkable code on every platform" · vibe: "midnight ink, lime person, mint codes"
- * paper: oklch(97.6% 0.008 250) · accent: oklch(88% 0.2 128) · display: Clash Grotesk · body: Switzer · hero: Banner, the page title over its text · nav: edge-aligned on the night band · footer: index columns · imagery: none, the docs are words and code · signature: a sidebar of the product's own concepts beside readable prose, code on night
- * axes: light/grotesk-heavy/chromatic-lime · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, docs keep the docs shape on purpose; readers scan a sidebar and read a measure, so the craft goes into the reading */
+/* Docs: a sidebar of the product's own concepts beside a readable measure, on the dark canvas.
+ * Section labels in mono caps, the current page marked by a lime hairline, code on a deeper well. */
 .docs {
   display: grid;
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
@@ -11,12 +9,15 @@
 }
 .docs-nav {
   position: sticky;
-  top: 120px;
+  top: 96px;
   display: grid;
   gap: var(--space-xl);
   font-size: var(--text-sm);
 }
 .docs-nav-title {
+  font: 500 var(--text-xs) / 1.4 var(--font-outlier);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-muted);
   margin-bottom: var(--space-xs);
 }
@@ -29,8 +30,8 @@
 }
 .docs-nav a {
   display: block;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-card);
+  padding: 6px var(--space-sm);
+  border-radius: var(--radius-control);
   color: var(--color-ink-2);
   text-decoration: none;
   transition: background-color var(--dur-micro) var(--ease-out);
@@ -48,9 +49,9 @@
   outline-offset: 2px;
 }
 .docs-nav a[aria-current='page'] {
-  background: var(--color-paper-2);
+  background: oklch(100% 0 0 / 0.06);
   color: var(--color-ink);
-  box-shadow: inset 3px 0 0 var(--color-accent-deep);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 .docs-body {
   max-width: 40rem;
@@ -65,12 +66,14 @@
   margin-bottom: var(--space-md);
 }
 .docs-body h2 {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
   margin-top: var(--space-xl);
   scroll-margin-top: 120px;
 }
 .docs-body h3 {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
+  letter-spacing: -0.025em;
   margin-top: var(--space-lg);
   scroll-margin-top: 120px;
 }
@@ -102,7 +105,8 @@
 }
 .docs-body :not(pre) > code {
   font: 400 0.875em var(--font-outlier);
-  background: var(--color-paper-2);
+  background: oklch(100% 0 0 / 0.06);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--space-2xs);
   padding: 0 var(--space-2xs);
   color: var(--color-ink);
@@ -113,14 +117,15 @@
   overflow-x: auto;
   font: 400 var(--text-sm) / 1.65 var(--font-outlier);
   color: var(--color-on-night);
-  background: var(--color-night);
-  border-radius: var(--radius-card);
+  background: oklch(13.5% 0.035 264);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-control);
 }
 .docs-body blockquote {
   margin: 0;
   padding: var(--space-md) var(--space-lg);
-  border-left: 3px solid var(--color-accent-deep);
-  background: var(--color-paper-2);
+  border-left: 2px solid var(--color-accent);
+  background: oklch(100% 0 0 / 0.03);
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
 }
 .doc-table {
@@ -149,13 +154,14 @@
   display: grid;
   gap: var(--space-2xs);
   padding: var(--space-md) var(--space-lg);
-  background: var(--color-paper-2);
+  background: var(--surface), var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
   text-decoration: none;
-  transition: background-color var(--dur-micro) var(--ease-out);
+  transition: border-color var(--dur-micro) var(--ease-out);
 }
 .docs-pager a:hover {
-  background: var(--color-paper-2);
+  border-color: var(--color-rule-strong);
 }
 .docs-pager a:focus-visible {
   outline: 2px solid var(--color-focus);

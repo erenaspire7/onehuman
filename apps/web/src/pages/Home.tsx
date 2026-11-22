@@ -180,8 +180,8 @@ export function Home() {
           <img
             src="/captures/approve-home-desktop-part.png"
             alt="The OneHuman approval page, approving an assistant on Nimbus"
-            width="1419"
-            height="1395"
+            width="1214"
+            height="1508"
           />
           <figcaption>The page you open when your assistant asks, once.</figcaption>
         </figure>

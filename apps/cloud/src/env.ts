@@ -3,6 +3,8 @@ export interface Env {
   WORLD: DurableObjectNamespace
   ASSETS: Fetcher
   AI: Ai
+  /** "off" gives the demo platforms placeholder answers instead of Workers AI. */
+  AI_ANSWERS?: string
   /** This Worker's own origin: the site, the API and the connector. */
   WEB_ORIGIN: string
   /** The live demo dashboard's origin. */
