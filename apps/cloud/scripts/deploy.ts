@@ -13,7 +13,7 @@ import { join } from 'node:path'
 const here = new URL('..', import.meta.url).pathname
 const web = join(here, '../web')
 const run = (cmd: string, args: string[], opts: Parameters<typeof execFileSync>[2] = {}) =>
-  execFileSync(cmd, args, { cwd: here, stdio: ['inherit', 'pipe', 'inherit'], ...opts }).toString()
+  execFileSync(cmd, args, { cwd: here, stdio: ['inherit', 'pipe', 'inherit'], ...opts })?.toString() ?? ''
 const wrangler = (...args: string[]) => run('npx', ['wrangler', ...args])
 
 // ---- Where everything will live ----

@@ -34,7 +34,9 @@ export function Agents() {
       <section className="container section--s split" aria-labelledby="calls">
         <div className="split-text">
           <h2 id="calls">Four tool calls, one question.</h2>
-          <p className="lead">Abridged from agent #1417’s real output over MCP, on testnet.</p>
+          <p className="lead">
+            Abridged from a real assistant’s output on testnet (registry #1417).
+          </p>
           <ul className="facts">
             <li>
               <strong>It never asks early.</strong> The link comes at 30 credits.

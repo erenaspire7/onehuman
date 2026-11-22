@@ -83,8 +83,8 @@ export function Home() {
               ))}
             </ul>
             <figcaption>
-              Agent #1417’s owner, approved once on testnet. Each platform got its own code for the
-              same person; none can link them.
+              One person, approved once on testnet. Each platform got its own code for the same
+              person; none can link them.
             </figcaption>
           </figure>
         </div>
@@ -156,7 +156,9 @@ export function Home() {
                 </span>
               </li>
             </ol>
-            <p className="compare-source">Measured on Concordium testnet with agent #1417.</p>
+            <p className="compare-source">
+              Measured on Concordium testnet with a real assistant (registry #1417).
+            </p>
           </div>
         </div>
       </section>
@@ -177,11 +179,11 @@ export function Home() {
         <figure className="capture">
           <img
             src="/captures/approve-home-desktop-part.png"
-            alt="The OneHuman approval page for agent #1417 on Nimbus"
+            alt="The OneHuman approval page, approving an assistant on Nimbus"
             width="1419"
             height="1395"
           />
-          <figcaption>The approval page agent #1417’s owner opens.</figcaption>
+          <figcaption>The page you open when your assistant asks, once.</figcaption>
         </figure>
       </section>
 
