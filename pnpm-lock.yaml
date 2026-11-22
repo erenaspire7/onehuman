@@ -79,6 +79,19 @@ importers:
         specifier: workspace:*
         version: link:../config
 
+  packages/sdk:
+    dependencies:
+      '@onehuman/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@onehuman/config':
+        specifier: workspace:*
+        version: link:../config
+      '@onehuman/verifier':
+        specifier: workspace:*
+        version: link:../../apps/verifier
+
 packages:
 
   '@cacheable/memory@2.2.0':

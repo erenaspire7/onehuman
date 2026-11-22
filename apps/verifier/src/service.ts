@@ -22,6 +22,8 @@ import type { Session, Store } from './store.ts'
 export interface Platform {
   id: string
   name: string
+  /** Where the platform's sign-up lives. Agents check this before signing a challenge for it. */
+  origin: string
 }
 
 export type ErrorCode =
@@ -92,7 +94,8 @@ export function createVerifier(deps: VerifierDeps) {
   const policy = deps.passPolicy ?? DEFAULT_PASS_POLICY
   const { store, registry } = deps
 
-  const platformOf = (id: string): Platform => deps.platforms.get(id) ?? { id, name: id }
+  const platformOf = (id: string): Platform =>
+    deps.platforms.get(id) ?? { id, name: id, origin: '' }
 
   async function load(id: string): Promise<Session> {
     const session = await store.getSession(id)

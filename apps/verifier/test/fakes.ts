@@ -54,8 +54,8 @@ export async function setup() {
 
   const store = createMemoryStore()
   const platforms = new Map<string, Platform>([
-    ['nimbus', { id: 'nimbus', name: 'Nimbus' }],
-    ['quill', { id: 'quill', name: 'Quill' }],
+    ['nimbus', { id: 'nimbus', name: 'Nimbus', origin: 'http://nimbus.test' }],
+    ['quill', { id: 'quill', name: 'Quill', origin: 'http://quill.test' }],
   ])
   const verifier = createVerifier({
     registry,

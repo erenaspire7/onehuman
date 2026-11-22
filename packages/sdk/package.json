@@ -1,0 +1,22 @@
+{
+  "name": "@onehuman/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Clients for OneHuman: one for platforms (open and check sessions), one for agents (sign challenges safely).",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@onehuman/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@onehuman/config": "workspace:*",
+    "@onehuman/verifier": "workspace:*"
+  }
+}

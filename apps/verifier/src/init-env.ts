@@ -14,10 +14,10 @@ if (existsSync(ENV_FILE)) {
 
 const key = (prefix: string) => `${prefix}_${randomBytes(24).toString('base64url')}`
 const platforms = [
-  ['nimbus', 'Nimbus'],
-  ['quill', 'Quill'],
-  ['atlas', 'Atlas'],
-].map(([id, name]) => `${id}:${name}:${key('sk')}`)
+  ['nimbus', 'Nimbus', 'http://localhost:5176'],
+  ['quill', 'Quill', 'http://localhost:5177'],
+  ['atlas', 'Atlas', 'http://localhost:5178'],
+].map(([id, name, origin]) => `${id}|${name}|${origin}|${key('sk')}`)
 
 await writeFile(
   ENV_FILE,
@@ -30,7 +30,7 @@ WEB_ORIGIN=http://localhost:5173
 MASTER_SECRET=${randomBytes(32).toString('hex')}
 ADMIN_KEY=${key('admin')}
 
-# id:name:apiKey for each platform allowed to use this verifier.
+# id|name|origin|apiKey for each platform allowed to use this verifier.
 PLATFORMS=${platforms.join(',')}
 
 # The testnet account that pays for request anchors (about a cent each), and its signing key.

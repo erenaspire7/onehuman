@@ -20,8 +20,8 @@ export interface VerifierConfig {
 export class ConfigError extends Error {}
 
 /**
- * PLATFORMS is a comma-separated list of id:name:apiKey, such as
- * "nimbus:Nimbus:sk_...,quill:Quill:sk_...".
+ * PLATFORMS is a comma-separated list of id|name|origin|apiKey, such as
+ * "nimbus|Nimbus|http://localhost:5176|sk_...,quill|Quill|http://localhost:5177|sk_...".
  */
 export function readConfig(env: Record<string, string | undefined>): VerifierConfig {
   const required = (name: string) => {
@@ -44,11 +44,11 @@ export function readConfig(env: Record<string, string | undefined>): VerifierCon
   const platforms = new Map<string, Platform>()
   const platformKeys = new Map<string, string>()
   for (const entry of required('PLATFORMS').split(',')) {
-    const [id, name, apiKey] = entry.split(':').map((part) => part.trim())
-    if (!id || !name || !apiKey || !/^[a-z0-9-]+$/.test(id)) {
-      throw new ConfigError(`Bad PLATFORMS entry "${entry}". Use id:name:apiKey.`)
+    const [id, name, origin, apiKey] = entry.split('|').map((part) => part.trim())
+    if (!id || !name || !origin || !apiKey || !/^[a-z0-9-]+$/.test(id) || !URL.canParse(origin)) {
+      throw new ConfigError(`Bad PLATFORMS entry "${entry}". Use id|name|origin|apiKey.`)
     }
-    platforms.set(id, { id, name })
+    platforms.set(id, { id, name, origin: new URL(origin).origin })
     platformKeys.set(apiKey, id)
   }
 

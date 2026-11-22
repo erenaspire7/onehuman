@@ -21,5 +21,9 @@
     "@onehuman/chain": "workspace:*",
     "@onehuman/core": "workspace:*",
     "hono": "^4.13.20"
+  },
+  "exports": {
+    "./testing": "./test/fakes.ts",
+    "./app": "./src/http.ts"
   }
 }
