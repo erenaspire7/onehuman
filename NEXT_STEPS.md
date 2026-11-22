@@ -27,6 +27,8 @@ Make sure everything the video shows is finished before the script settles.
       Ragnarok tools (add a document by URL, ask the library). About a day across both repos.
 - [x] A UI refresh in a Linear / Vercel style, keeping the colour scheme: dark-first midnight,
       hairline surfaces, a sticky blurred nav. The dashboard and the homepage captures match.
+- [ ] Possibly another UI pass. Direction to be decided; do it before the homepage-for-everyone
+      copy and before recording, so the captures and video match the final look.
 - [ ] Before filming, decide how farming runs use Workers AI: 50 bots spend about 500 calls,
       roughly a day of the free allowance and more than the 400-a-day cap.
 
