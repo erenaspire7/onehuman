@@ -1,0 +1,37 @@
+// Runs Nimbus, Quill and Atlas on their own ports (as separate companies would), plus the live
+// dashboard. Reads the same PLATFORMS setting as the verifier: id|name|origin|apiKey.
+import { serve } from '@hono/node-server'
+import { createOneHumanClient } from '@onehuman/sdk'
+import { createDashboardApp } from './dashboard.ts'
+import { createProductApp } from './http.ts'
+import { createProduct, type Product } from './product.ts'
+
+const ONEHUMAN_URL = process.env.ONEHUMAN_URL ?? 'http://localhost:8787'
+const DASHBOARD_PORT = Number(process.env.DASHBOARD_PORT ?? 5179)
+
+const entries = (process.env.PLATFORMS ?? '').split(',').filter(Boolean)
+if (entries.length === 0) {
+  console.error('PLATFORMS is not set. Run "pnpm --filter @onehuman/verifier run env:init" first.')
+  process.exit(1)
+}
+
+const products: Product[] = []
+for (const entry of entries) {
+  const [id, name, origin, apiKey] = entry.split('|').map((s) => s.trim())
+  if (!id || !name || !origin || !apiKey) throw new Error(`Bad PLATFORMS entry "${entry}"`)
+  const url = new URL(origin)
+  if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') continue
+  const product = createProduct({
+    id,
+    name,
+    onehuman: createOneHumanClient({ baseUrl: ONEHUMAN_URL, apiKey, platformId: id }),
+  })
+  products.push(product)
+  serve({ fetch: createProductApp(product).fetch, port: Number(url.port) }, () =>
+    console.log(`${name} on ${url.origin}`),
+  )
+}
+
+serve({ fetch: createDashboardApp(products).fetch, port: DASHBOARD_PORT }, () =>
+  console.log(`Dashboard on http://localhost:${DASHBOARD_PORT} (OneHuman at ${ONEHUMAN_URL})`),
+)

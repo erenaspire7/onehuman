@@ -1,0 +1,25 @@
+{
+  "name": "@onehuman/examples",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Three pretend AI products (Nimbus, Quill, Atlas) that use OneHuman for trials, a farming script, and a live dashboard.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../verifier/.env src/main.ts",
+    "start": "tsx --env-file-if-exists=../verifier/.env src/main.ts",
+    "farm": "tsx scripts/farm.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@onehuman/config": "workspace:*",
+    "@onehuman/verifier": "workspace:*"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "@onehuman/core": "workspace:*",
+    "@onehuman/sdk": "workspace:*",
+    "hono": "^4.13.20"
+  }
+}

@@ -1,0 +1,62 @@
+// One product's public API: what agents and bots call.
+import { Hono, type Context } from 'hono'
+import { cors } from 'hono/cors'
+import { ProductError, type AgentProof, type Product } from './product.ts'
+
+const STATUS = {
+  unauthorized: 401,
+  out_of_credits: 402,
+  not_an_agent: 400,
+  nothing_to_renew: 409,
+} as const
+
+function apiKey(c: Context): string {
+  const header = c.req.header('Authorization') ?? ''
+  if (!header.startsWith('Bearer ')) throw new ProductError('unauthorized')
+  return header.slice(7).trim()
+}
+
+function proofFrom(body: Record<string, unknown>): AgentProof | undefined {
+  const { agentTokenId, challenge, signature } = body
+  if (agentTokenId === undefined) return undefined
+  return {
+    agentTokenId: String(agentTokenId),
+    challenge: String(challenge ?? ''),
+    signature: String(signature ?? ''),
+  }
+}
+
+export function createProductApp(product: Product) {
+  const app = new Hono()
+  app.use('*', cors())
+  app.onError((error, c) => {
+    if (error instanceof ProductError) return c.json({ error: error.code }, STATUS[error.code])
+    console.error(error)
+    return c.json({ error: 'internal' }, 500)
+  })
+  const json = async (c: Context) =>
+    ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>
+
+  app.get('/', (c) =>
+    c.json({
+      product: product.name,
+      signup:
+        'POST /v1/signup, optionally with { agentTokenId, challenge, signature } from POST /v1/signup/challenge',
+    }),
+  )
+  app.post('/v1/signup/challenge', async (c) => c.json(await product.challenge()))
+  app.post('/v1/signup', async (c) => c.json(await product.signUp(proofFrom(await json(c))), 201))
+  app.get('/v1/account', async (c) => c.json(await product.account(apiKey(c))))
+  app.post('/v1/account/verification', async (c) => {
+    const proof = proofFrom(await json(c))
+    if (!proof) throw new ProductError('not_an_agent')
+    return c.json(await product.renewVerification(apiKey(c), proof))
+  })
+  app.post('/v1/complete', async (c) => {
+    const { prompt } = await json(c)
+    return c.json(await product.complete(apiKey(c), String(prompt ?? '')))
+  })
+  app.get('/v1/stats', (c) => c.json(product.stats()))
+  app.get('/v1/events', (c) => c.json(product.events(Number(c.req.query('since') ?? 0))))
+  return app
+}

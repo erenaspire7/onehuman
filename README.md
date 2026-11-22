@@ -21,6 +21,14 @@ pnpm --filter @onehuman/verifier run dev        # http://localhost:8787
 pnpm --filter @onehuman/verifier run reset 995  # withdraw an agent's approval before a demo take
 ```
 
+Then, in another terminal, the example products and dashboard (they read the same `.env`):
+
+```sh
+pnpm --filter @onehuman/examples run dev        # products on :5176-5178, dashboard on http://localhost:5179
+pnpm --filter @onehuman/examples run farm -- --bots 50 --spread 10
+pnpm --filter @onehuman/examples run farm -- --bots 10 --impersonate 995 --platform http://localhost:5178
+```
+
 Use `pnpm run <script>` for these. `pnpm setup` is a built-in pnpm command that edits your shell profile.
 
 ## Develop

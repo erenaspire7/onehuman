@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OneHuman Live Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3f2ee;
+        --surface: #fcfbf8;
+        --line: #e1dfd8;
+        --ink: #121210;
+        --ink-2: #4d4c47;
+        --muted: #7a7870;
+        --accent: #2456d6;
+        --good: #137a43;
+        --good-soft: #e3f3ea;
+        --bad: #b42a1f;
+        --bad-soft: #fbe7e4;
+        --wait: #8a5a00;
+        --wait-soft: #fbf0d9;
+        --shadow: 0 1px 0 rgb(0 0 0 / 3%), 0 8px 24px rgb(0 0 0 / 5%);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          color-scheme: dark;
+          --bg: #121211;
+          --surface: #1b1b19;
+          --line: #2f2f2b;
+          --ink: #f1f0ea;
+          --ink-2: #c4c2b8;
+          --muted: #918f85;
+          --accent: #7d9dff;
+          --good: #5ccf8e;
+          --good-soft: #15291e;
+          --bad: #ff8a7d;
+          --bad-soft: #321816;
+          --wait: #f0c060;
+          --wait-soft: #2e2512;
+          --shadow: none;
+        }
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #121211;
+        --surface: #1b1b19;
+        --line: #2f2f2b;
+        --ink: #f1f0ea;
+        --ink-2: #c4c2b8;
+        --muted: #918f85;
+        --accent: #7d9dff;
+        --good: #5ccf8e;
+        --good-soft: #15291e;
+        --bad: #ff8a7d;
+        --bad-soft: #321816;
+        --wait: #f0c060;
+        --wait-soft: #2e2512;
+        --shadow: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 'Inter',
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-feature-settings: 'tnum';
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 16px 40px;
+        display: grid;
+        gap: 16px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .sub {
+        color: var(--ink-2);
+        margin: 2px 0 0;
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 13px;
+        color: var(--ink-2);
+        font-weight: 550;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .dot.on {
+        background: var(--good);
+        animation: pulse 2s infinite;
+      }
+      .dot.off {
+        background: var(--bad);
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+        gap: 12px;
+      }
+      .tile {
+        padding: 16px 18px 14px;
+        display: grid;
+        gap: 4px;
+        border-top: 4px solid var(--line);
+      }
+      .tile.good {
+        border-top-color: var(--good);
+      }
+      .tile.bad {
+        border-top-color: var(--bad);
+      }
+      .tile .value {
+        font-size: 44px;
+        font-weight: 720;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+      .tile .label {
+        font-weight: 620;
+      }
+      .tile .hint {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tile.bump .value {
+        animation: bump 0.5s;
+      }
+      @keyframes bump {
+        30% {
+          transform: scale(1.08);
+        }
+      }
+      .tile .value {
+        transform-origin: left center;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+      .platforms {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+        gap: 12px;
+      }
+      .platform {
+        padding: 16px 18px;
+      }
+      .platform h2 {
+        margin: 0 0 10px;
+        font-size: 17px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .platform h2 small {
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 7px 12px;
+        font-size: 14px;
+      }
+      dt {
+        color: var(--ink-2);
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+      }
+      dd.zero {
+        color: var(--muted);
+        font-weight: 450;
+      }
+      .feed {
+        padding: 14px 16px;
+        min-height: 320px;
+      }
+      .feed h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .feed h2 small {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+        align-items: start;
+        font-size: 14px;
+      }
+      li.new {
+        animation: enter 0.35s ease-out;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+      }
+      .icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        background: var(--bg);
+        color: var(--ink-2);
+      }
+      .icon.good {
+        background: var(--good-soft);
+        color: var(--good);
+      }
+      .icon.bad {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .icon.wait {
+        background: var(--wait-soft);
+        color: var(--wait);
+      }
+      li .where {
+        color: var(--muted);
+        font-size: 12px;
+        display: block;
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>One<span>Human</span> live demo</h1>
+          <p class="sub">
+            Three example AI products. Everyone gets a $1 trial; agents a verified person stands
+            behind get $5, once per person per product.
+          </p>
+        </div>
+        <div class="pills">
+          <span class="pill">Concordium testnet</span>
+          <span class="pill"
+            ><span class="dot" id="dot"></span><span id="state">Connecting</span></span
+          >
+        </div>
+      </header>
+
+      <section class="tiles" aria-label="Totals">
+        <div class="card tile" id="t-small">
+          <div class="value">0</div>
+          <div class="label">$1 trials</div>
+          <div class="hint">Every sign-up, bots included</div>
+        </div>
+        <div class="card tile good" id="t-big">
+          <div class="value">0</div>
+          <div class="label">✓ $5 trials</div>
+          <div class="hint">Agents a verified person stands behind</div>
+        </div>
+        <div class="card tile bad" id="t-impostors">
+          <div class="value">0</div>
+          <div class="label">✕ Impersonators refused</div>
+          <div class="hint">Claimed an agent without its key</div>
+        </div>
+        <div class="card tile bad" id="t-repeat">
+          <div class="value">0</div>
+          <div class="label">✕ Repeat claims refused</div>
+          <div class="hint">Same person, second $5 trial</div>
+        </div>
+      </section>
+
+      <div class="split">
+        <section class="platforms" id="platforms" aria-label="Products"></section>
+        <section class="card feed" aria-label="Activity">
+          <h2>What just happened <small id="updated"></small></h2>
+          <ol id="feed"></ol>
+          <p class="empty" id="empty">Nothing yet. Sign-ups appear here as they happen.</p>
+        </section>
+      </div>
+      <footer>
+        Live data from the example products, which run against the OneHuman verifier on Concordium
+        testnet. Compute is priced at 1 credit = 1¢.
+      </footer>
+    </main>
+
+    <script>
+      const theme = new URLSearchParams(location.search).get('theme')
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+
+      const $ = (id) => document.getElementById(id)
+      const fmt = (n) => Math.round(n).toLocaleString('en-US')
+      const dollars = (cents) =>
+        '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })
+
+      function setTile(id, value) {
+        const tile = $(id)
+        const el = tile.querySelector('.value')
+        if (el.textContent !== fmt(value)) {
+          el.textContent = fmt(value)
+          tile.classList.remove('bump')
+          void tile.offsetWidth
+          tile.classList.add('bump')
+        }
+      }
+
+      const ROWS = [
+        ['Sign-ups', 'signups'],
+        ['On the $1 trial', 'smallTrials'],
+        ['On the $5 trial', 'bigTrials'],
+        ['Awaiting approval', 'awaitingApproval'],
+        ['Impersonators refused', 'impersonatorsRefused'],
+        ['Repeat claims refused', 'repeatClaimsRefused'],
+      ]
+
+      function renderPlatforms(platforms) {
+        const root = $('platforms')
+        root.replaceChildren(
+          ...platforms.map((p) => {
+            const card = document.createElement('article')
+            card.className = 'card platform'
+            const h = document.createElement('h2')
+            h.textContent = p.name
+            const small = document.createElement('small')
+            small.textContent = dollars(p.creditsSpent) + ' compute used'
+            h.append(small)
+            const dl = document.createElement('dl')
+            for (const [label, key] of ROWS) {
+              const dt = document.createElement('dt')
+              dt.textContent = label
+              const dd = document.createElement('dd')
+              dd.textContent = fmt(p[key])
+              if (!p[key]) dd.className = 'zero'
+              dl.append(dt, dd)
+            }
+            card.append(h, dl)
+            return card
+          }),
+        )
+      }
+
+      // Turns events into readable lines, folding runs of identical bot events into one.
+      function describe(e, n) {
+        const agent = e.agentTokenId ? `agent #${e.agentTokenId}` : null
+        const Agent = agent && agent[0].toUpperCase() + agent.slice(1)
+        switch (e.kind) {
+          case 'signup':
+            return agent
+              ? ['·', '', `${Agent} signed up · $1 trial for now`]
+              : ['·', '', n > 1 ? `${n} sign-ups got the $1 trial` : 'A sign-up got the $1 trial']
+          case 'approval_requested':
+            return ['…', 'wait', `${Agent} asked its human to approve, once`]
+          case 'upgraded':
+            return e.detail === 'pass'
+              ? ['✓', 'good', `${Agent} upgraded instantly · $5 trial, already approved`]
+              : ['✓', 'good', `${Agent} approved by its human · $5 trial`]
+          case 'impersonator_refused':
+            return [
+              '✕',
+              'bad',
+              `${n > 1 ? n + ' sign-ups' : 'A sign-up'} claiming to be ${agent} refused: wrong key`,
+            ]
+          case 'repeat_refused':
+            return ['✕', 'bad', `${Agent}'s human already has a $5 trial here · refused`]
+          default:
+            return [
+              '✕',
+              'bad',
+              `${Agent ?? 'A sign-up'} couldn't prove itself (${e.detail ?? 'refused'})`,
+            ]
+        }
+      }
+
+      function fold(events) {
+        const out = []
+        for (const e of events) {
+          const last = out[out.length - 1]
+          const foldable =
+            (e.kind === 'signup' && !e.agentTokenId) || e.kind === 'impersonator_refused'
+          if (
+            last &&
+            foldable &&
+            last.e.kind === e.kind &&
+            last.e.platform === e.platform &&
+            last.e.agentTokenId === e.agentTokenId
+          ) {
+            last.n++
+            last.e = e
+          } else out.push({ e, n: 1 })
+        }
+        return out
+      }
+
+      let shownKey = ''
+      const seen = new Set()
+      function renderFeed(events) {
+        const items = fold(events).reverse().slice(0, 12)
+        const key = items.map((i) => i.e.at + ':' + i.n).join('|')
+        if (key === shownKey) return
+        const firstRender = shownKey === ''
+        shownKey = key
+        $('empty').hidden = items.length > 0
+        $('feed').replaceChildren(
+          ...items.map(({ e, n }) => {
+            const [glyph, tone, text] = describe(e, n)
+            const li = document.createElement('li')
+            const id = e.platform + e.at + e.kind + n
+            if (!firstRender && !seen.has(id)) li.className = 'new'
+            seen.add(id)
+            const icon = document.createElement('span')
+            icon.className = 'icon ' + tone
+            icon.textContent = glyph
+            icon.setAttribute('aria-hidden', 'true')
+            const body = document.createElement('span')
+            body.textContent = text
+            const where = document.createElement('span')
+            where.className = 'where'
+            where.textContent = e.platform + ' · ' + new Date(e.at).toLocaleTimeString()
+            body.append(where)
+            li.append(icon, body)
+            return li
+          }),
+        )
+      }
+
+      async function tick() {
+        try {
+          const data = await (await fetch('/api/live')).json()
+          const sum = (k) => data.platforms.reduce((s, p) => s + p[k], 0)
+          setTile('t-small', sum('smallTrials'))
+          setTile('t-big', sum('bigTrials'))
+          setTile('t-impostors', sum('impersonatorsRefused'))
+          setTile('t-repeat', sum('repeatClaimsRefused'))
+          renderPlatforms(data.platforms)
+          renderFeed(data.events)
+          $('dot').className = 'dot on'
+          $('state').textContent = 'Live'
+          $('updated').textContent = new Date(data.now).toLocaleTimeString()
+        } catch {
+          $('dot').className = 'dot off'
+          $('state').textContent = 'Reconnecting'
+        }
+      }
+      tick()
+      setInterval(tick, 1000)
+    </script>
+  </body>
+</html>
