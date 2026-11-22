@@ -1,0 +1,28 @@
+[
+  {
+    "shape": "Split Studio",
+    "theme": "lumen",
+    "axes": "dark/roman-serif/warm",
+    "hero": "Corridor",
+    "nav": "floating pill",
+    "footer": "colophon block",
+    "imagery": "product",
+    "photos": [],
+    "entry": "src/styles.css",
+    "fingerprint": "c1007b",
+    "sections": [
+      "hero",
+      "path diagram",
+      "split: approval capture",
+      "split: agent transcript",
+      "split: dashboard capture",
+      "band: code close",
+      "footer"
+    ],
+    "signature": "the approval path drawn as a system, bot held at $1, vouched agent ruled in brass",
+    "waived": ["38iii", "47c"],
+    "prompt": "OneHuman website",
+    "date": "2026-11-22",
+    "mode": "build"
+  }
+]

@@ -1,0 +1,32 @@
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { Layout } from './components/Layout.tsx'
+import { Home } from './pages/Home.tsx'
+import { NotFound } from './pages/NotFound.tsx'
+import { Platforms } from './pages/Platforms.tsx'
+import { Savings } from './pages/Savings.tsx'
+
+// The wallet pages pull in the Concordium SDK, so they load only when visited.
+const Approve = lazy(() => import('./pages/Approve.tsx').then((m) => ({ default: m.Approve })))
+const Setup = lazy(() => import('./pages/Setup.tsx').then((m) => ({ default: m.Setup })))
+const wallet = (page: React.ReactNode) => (
+  <Suspense fallback={<main className="screen" aria-busy="true" />}>{page}</Suspense>
+)
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/approve/:id', element: wallet(<Approve />) },
+      { path: '/setup', element: wallet(<Setup />) },
+      { path: '/savings', element: <Savings /> },
+      { path: '/platforms', element: <Platforms /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+])
+
+export function App() {
+  return <RouterProvider router={router} />
+}

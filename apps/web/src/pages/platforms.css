@@ -1,0 +1,80 @@
+/* Hallmark · shape: Long Document · genre: atmospheric · theme: Lumen (deal 2/3, seed onehuman-platforms-give-bigger-54f4·721c9b77·2026-11-22·r0) · job: sign up · draw: c1007b
+ * hero: Banner, the guide's head over the switcher · nav: floating pill · footer: colophon block · imagery: the SDK's own code · signature: four steps beside one large panel of the code that does each
+ * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · lumen: night · v2.0.0 */
+/* Hallmark · dismissed 77 · the guide is a head, the four-step switcher and the guarantees; a docs page needs no more */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: V, steps are the usual docs shape; set them as a switcher so the code is one large panel, not four thin rows */
+.switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--space-3xl);
+  align-items: stretch;
+}
+.tabs {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+}
+.tab {
+  display: grid;
+  grid-template-columns: var(--space-xl) minmax(0, 1fr);
+  align-items: baseline;
+  text-align: left;
+  padding: var(--space-md) var(--space-lg);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-muted);
+  font: 400 var(--text-xl) / 1.15 var(--font-display);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+.tab:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+.tab:active {
+  background: var(--color-paper-3);
+}
+.tab[aria-selected='true'] {
+  color: var(--color-ink);
+  border-color: var(--color-rule-2);
+  background: var(--color-paper-2);
+}
+.tab-n {
+  font: 400 var(--text-xs) / 1 var(--font-outlier);
+  color: var(--color-accent);
+}
+.step-panel {
+  display: grid;
+  align-content: center;
+  gap: var(--space-xl);
+  padding: var(--space-2xl);
+  min-height: 420px;
+}
+.step-panel .lead {
+  color: var(--color-ink-2);
+}
+@media (max-width: 60rem) {
+  .switcher {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .step-panel {
+    padding: var(--space-xl);
+    min-height: 0;
+  }
+}
+.tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.screen > .head-block:first-child {
+  margin-bottom: 0;
+}

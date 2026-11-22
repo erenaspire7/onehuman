@@ -11,7 +11,8 @@
     "test:live": "vitest run --config vitest.live.config.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./registry": "./src/registry.ts"
   },
   "devDependencies": {
     "@onehuman/config": "workspace:*"

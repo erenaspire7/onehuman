@@ -21,6 +21,8 @@ pnpm --filter @onehuman/verifier run dev        # http://localhost:8787
 pnpm --filter @onehuman/verifier run reset 995  # withdraw an agent's approval before a demo take
 ```
 
+Or run the verifier, the example products and the website together with `pnpm dev` from the root (the site is on http://localhost:5173).
+
 Then, in another terminal, the example products and dashboard (they read the same `.env`):
 
 ```sh
