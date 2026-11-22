@@ -37,7 +37,7 @@ export function Home() {
               <ol className="nodes">
                 <li className="node">signs up</li>
                 <li className="link" aria-hidden="true" />
-                <li className="node">claims agent #995</li>
+                <li className="node">claims agent #1417</li>
                 <li className="link" aria-hidden="true" />
                 <li className="node">wrong key, refused</li>
                 <li className="link" aria-hidden="true" />
@@ -79,11 +79,11 @@ export function Home() {
           <figure className="capture">
             <img
               src="/captures/approve-home-desktop-part.png"
-              alt="The OneHuman approval page for agent #995 on Nimbus"
+              alt="The OneHuman approval page for agent #1417 on Nimbus"
               width="2880"
               height="1580"
             />
-            <figcaption>The approval page agent #995’s owner opens.</figcaption>
+            <figcaption>The approval page agent #1417’s owner opens.</figcaption>
           </figure>
         </div>
       </section>

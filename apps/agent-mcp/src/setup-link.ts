@@ -1,5 +1,5 @@
 // Prints the link an agent's owner opens to link the agent's key in the Agent Registry.
-// Usage: AGENT_TOKEN_ID=995 pnpm --filter @onehuman/agent-mcp run setup-link
+// Usage: AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run setup-link
 import { adoptNewAgentKey, loadOrCreateAgentKey, setupLink } from './agent-identity.ts'
 import { DATA_DIR, readAgentEnv } from './env.ts'
 

@@ -1,0 +1,73 @@
+{
+  "context": {
+    "nonce": "4b3755a61fa5b389a6aa9558871074696426f2d3084ea21fe207a879f5d67c22",
+    "connectionId": "95e55403-b00e-4bb1-8078-f1fb0103b5ab",
+    "resourceId": "http://localhost:5173",
+    "purpose": "Approve agent #1417 for a bigger trial on Nimbus"
+  },
+  "presentation": {
+    "type": ["VerifiablePresentation", "ConcordiumVerifiablePresentationV1"],
+    "presentationContext": {
+      "type": "ConcordiumContextInformationV1",
+      "given": [
+        {
+          "label": "Nonce",
+          "context": "4b3755a61fa5b389a6aa9558871074696426f2d3084ea21fe207a879f5d67c22"
+        },
+        {
+          "label": "ConnectionID",
+          "context": "95e55403-b00e-4bb1-8078-f1fb0103b5ab"
+        },
+        {
+          "label": "ResourceID",
+          "context": "http://localhost:5173"
+        },
+        {
+          "label": "ContextString",
+          "context": "Approve agent #1417 for a bigger trial on Nimbus"
+        }
+      ],
+      "requested": [
+        {
+          "label": "BlockHash",
+          "context": "602cf9bda1c65e735c84c8efe7740c36cb4f0b4933407325f4653b01e93cb6c4"
+        }
+      ]
+    },
+    "verifiableCredential": [
+      {
+        "type": [
+          "VerifiableCredential",
+          "ConcordiumVerifiableCredentialV1",
+          "ConcordiumAccountBasedCredential"
+        ],
+        "credentialSubject": {
+          "id": "did:ccd:testnet:cred:8f545b3e21d3aacde3ae70ec9b53434af31c2ecc851a076eaf6bd1bd719842087b6de587d388751a200e9788dde72bf7",
+          "statement": [
+            {
+              "type": "AttributeValue",
+              "attributeTag": "idDocNo",
+              "attributeValue": "67890"
+            },
+            {
+              "type": "AttributeValue",
+              "attributeTag": "idDocIssuer",
+              "attributeValue": "DK"
+            }
+          ]
+        },
+        "issuer": "did:ccd:testnet:idp:0",
+        "proof": {
+          "created": "2026-11-22T21:34:03.387Z",
+          "proofValue": "0000000000000002003149380cb14d4fd1c81a2c3200b0f6271762b47e5899ac83b6b333254d85689c5ad33ab1cb288831cae6076056d62cff62f2040277efccfb55943b556b6ebe23006522dbef260127bc99c0f94cc661f0497d9ab88bb57ae577505e3fd90713b1b7426d1898245cae7a059baca7669635683be13b6cfe64b3f5a4ec3299ddb7012c",
+          "type": "ConcordiumZKProofV4"
+        }
+      }
+    ],
+    "proof": {
+      "created": "2026-11-22T21:34:03.387Z",
+      "proofValue": "",
+      "type": "ConcordiumWeakLinkingProofV1"
+    }
+  }
+}

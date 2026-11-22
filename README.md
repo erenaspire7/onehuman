@@ -18,7 +18,7 @@ More apps and packages land as they're built: the website, the verifier API, exa
 pnpm --filter @onehuman/verifier run env:init   # writes apps/verifier/.env with fresh secrets
 # add a testnet ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY to that file
 pnpm --filter @onehuman/verifier run dev        # http://localhost:8787
-pnpm --filter @onehuman/verifier run reset 995  # withdraw an agent's approval before a demo take
+pnpm --filter @onehuman/verifier run reset 1417 # withdraw an agent's approval before a demo take
 ```
 
 Or run the verifier, the example products and the website together with `pnpm dev` from the root (the site is on http://localhost:5173).
@@ -28,14 +28,14 @@ Then, in another terminal, the example products and dashboard (they read the sam
 ```sh
 pnpm --filter @onehuman/examples run dev        # products on :5176-5178, dashboard on http://localhost:5179
 pnpm --filter @onehuman/examples run farm -- --bots 50 --spread 10
-pnpm --filter @onehuman/examples run farm -- --bots 10 --impersonate 995 --platform http://localhost:5178
+pnpm --filter @onehuman/examples run farm -- --bots 10 --impersonate 1417 --platform http://localhost:5178
 ```
 
-The agent side, as Claude Code sees it, is configured in `.mcp.json` (agent #995). To rehearse without Claude Code:
+The agent side, as Claude Code sees it, is configured in `.mcp.json` (agent #1417). To rehearse without Claude Code:
 
 ```sh
-AGENT_TOKEN_ID=995 pnpm --filter @onehuman/agent-mcp run demo        # scripted agent over MCP
-AGENT_TOKEN_ID=995 pnpm --filter @onehuman/agent-mcp run setup-link  # the owner's link to link the agent's key
+AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run demo        # scripted agent over MCP
+AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run setup-link  # the owner's link to link the agent's key
 ```
 
 Use `pnpm run <script>` for these. `pnpm setup` is a built-in pnpm command that edits your shell profile.
