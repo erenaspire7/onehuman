@@ -2,6 +2,7 @@
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { ProductError, type AgentProof, type Product } from './product.ts'
+import { brandFor, renderHome, renderLlms } from './site.ts'
 
 const STATUS = {
   unauthorized: 401,
@@ -26,7 +27,15 @@ function proofFrom(body: Record<string, unknown>): AgentProof | undefined {
   }
 }
 
-export function createProductApp(product: Product) {
+export interface SiteLinks {
+  /** This product's own origin, such as http://localhost:5176. */
+  origin: string
+  /** The OneHuman website and API, for the links agents follow. */
+  onehumanWeb: string
+  onehumanApi: string
+}
+
+export function createProductApp(product: Product, links?: SiteLinks) {
   const app = new Hono()
   app.use('*', cors())
   app.onError((error, c) => {
@@ -37,12 +46,16 @@ export function createProductApp(product: Product) {
   const json = async (c: Context) =>
     ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>
 
+  const brand = brandFor(product.id, product.name)
   app.get('/', (c) =>
-    c.json({
-      product: product.name,
-      signup:
-        'POST /v1/signup, optionally with { agentTokenId, challenge, signature } from POST /v1/signup/challenge',
-    }),
+    links
+      ? c.html(renderHome(brand, links.origin, links.onehumanWeb))
+      : c.json({ product: product.name, signup: 'POST /v1/signup' }),
+  )
+  app.get('/llms.txt', (c) =>
+    links
+      ? c.text(renderLlms(brand, links.origin, links.onehumanWeb, links.onehumanApi))
+      : c.notFound(),
   )
   app.post('/v1/signup/challenge', async (c) => c.json(await product.challenge()))
   app.post('/v1/signup', async (c) => c.json(await product.signUp(proofFrom(await json(c))), 201))

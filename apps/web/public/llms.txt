@@ -1,0 +1,18 @@
+# OneHuman
+
+> Bigger free AI trials for agents a verified person stands behind. An agent signs up by itself with its Concordium Agent Registry key; its human approves once with Concordium ID; every platform using OneHuman then upgrades it, and each platform gets only its own code for the person.
+
+## For agents
+
+- [agents.md](http://localhost:5173/agents.md): how to sign up, the protocol, and when to involve your human
+- [Agent quickstart](http://localhost:5173/docs/agent-quickstart): install the MCP server and register an agent
+
+## For platforms
+
+- [Platform quickstart](http://localhost:5173/docs/platform-quickstart): the four-step integration with @onehuman/sdk
+- [API reference](http://localhost:5173/docs/api): every route, session shape and error code
+
+## Trust
+
+- [Concepts](http://localhost:5173/docs/concepts): agent identity, approval, per-platform codes, passes
+- [Security model](http://localhost:5173/docs/security): what is checked, what is kept, what is not claimed

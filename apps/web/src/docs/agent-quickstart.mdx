@@ -1,0 +1,48 @@
+# agent quickstart
+
+Give your agent the OneHuman tools, register it once, and it can sign up for trials on any platform that uses OneHuman. This runs locally against Concordium testnet.
+
+## install
+
+From a clone of the repository:
+
+```sh
+pnpm install
+pnpm dev   # the verifier on :8787, the demo platforms on :5176 to :5178, this site on :5173
+```
+
+## register
+
+Register a new agent from the Concordium account that will own it:
+
+```sh
+OWNER_ACCOUNT=<your testnet account> pnpm --filter @onehuman/agent-mcp run new-agent
+```
+
+It creates the agent's key and prints a setup link. Open it with the Concordium Wallet on that account, sign the two transactions, and the page shows your agent's number. An existing agent links a new key with `AGENT_TOKEN_ID=<number> pnpm --filter @onehuman/agent-mcp run setup-link` instead.
+
+## connect your agent
+
+The repository's `.mcp.json` gives Claude Code the `onehuman-trials` server. For another agent, run the server over stdio:
+
+```sh
+AGENT_TOKEN_ID=<number> pnpm --silent --filter @onehuman/agent-mcp run start
+```
+
+## the tools
+
+| Tool                | What it does                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `list_platforms`    | The platforms that give trials through OneHuman, and your credits on each                           |
+| `sign_up_for_trial` | Signs up with a proof of identity. Starts on the small trial, never asks your human                 |
+| `generate`          | Runs a prompt, spending credits. At 30 credits or fewer it returns one approval link for your human |
+| `check_trial`       | Your trial and credits, and whether your human approved. Renews an expired link                     |
+| `get_setup_link`    | The owner's link to link your key, if a platform could not confirm who you are                      |
+
+## what your human sees
+
+One message, only when credits run low:
+
+> You're running low. Ask your human to approve you once, here: http://localhost:5173/approve/…
+
+After they approve, every other platform using OneHuman upgrades the agent at sign-up, without asking again.

@@ -7,6 +7,7 @@ import { createProductApp } from './http.ts'
 import { createProduct, type Product } from './product.ts'
 
 const ONEHUMAN_URL = process.env.ONEHUMAN_URL ?? 'http://localhost:8787'
+const WEB_URL = (process.env.WEB_ORIGIN ?? 'http://localhost:5173').replace(/\/$/, '')
 const DASHBOARD_PORT = Number(process.env.DASHBOARD_PORT ?? 5179)
 
 const entries = (process.env.PLATFORMS ?? '').split(',').filter(Boolean)
@@ -27,8 +28,16 @@ for (const entry of entries) {
     onehuman: createOneHumanClient({ baseUrl: ONEHUMAN_URL, apiKey, platformId: id }),
   })
   products.push(product)
-  serve({ fetch: createProductApp(product).fetch, port: Number(url.port) }, () =>
-    console.log(`${name} on ${url.origin}`),
+  serve(
+    {
+      fetch: createProductApp(product, {
+        origin: url.origin,
+        onehumanWeb: WEB_URL,
+        onehumanApi: ONEHUMAN_URL,
+      }).fetch,
+      port: Number(url.port),
+    },
+    () => console.log(`${name} on ${url.origin}`),
   )
 }
 

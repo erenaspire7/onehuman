@@ -1,0 +1,183 @@
+/* Hallmark · shape: Long Document · genre: atmospheric · theme: Lumen (deal 2/3, seed onehuman-platforms-give-bigger-54f4·721c9b77·2026-11-22·r0) · job: sign up · draw: c1007b
+ * hero: Banner, the page title over its text · nav: floating pill · footer: index columns · imagery: none, the docs are words and code · signature: a sidebar of the product's own concepts beside readable prose
+ * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · lumen: night · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, docs keep the docs shape on purpose; readers scan a sidebar and read a measure, so the craft goes into the reading */
+.docs {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: var(--space-3xl);
+  padding-block: var(--space-3xl) var(--space-2xl);
+  align-items: start;
+}
+.docs-nav {
+  position: sticky;
+  top: 120px;
+  display: grid;
+  gap: var(--space-xl);
+  font-size: var(--text-sm);
+}
+.docs-nav-title {
+  color: var(--color-muted);
+  margin-bottom: var(--space-xs);
+}
+.docs-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3xs);
+}
+.docs-nav a {
+  display: block;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-card);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.docs-nav a:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.docs-nav a:active,
+.docs-pager a:active {
+  background: var(--color-paper-3);
+}
+.docs-nav a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.docs-nav a[aria-current='page'] {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  box-shadow: inset var(--rule-hair) 0 0 var(--color-accent);
+}
+.docs-body {
+  max-width: 40rem;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+.docs-body h1 {
+  font-size: var(--text-display-s);
+  margin-bottom: var(--space-md);
+}
+.docs-body h2 {
+  font-size: var(--text-2xl);
+  margin-top: var(--space-xl);
+  scroll-margin-top: 120px;
+}
+.docs-body h3 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-lg);
+  scroll-margin-top: 120px;
+}
+.docs-body p,
+.docs-body li {
+  color: var(--color-ink-2);
+  line-height: 1.7;
+  max-width: 68ch;
+}
+.docs-body h1,
+.docs-body h2,
+.docs-body h3 {
+  text-wrap: balance;
+}
+.docs-body strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.docs-body ul,
+.docs-body ol {
+  margin: 0;
+  padding-left: var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+}
+.docs-body a {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+.docs-body :not(pre) > code {
+  font: 400 0.875em var(--font-outlier);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--space-2xs);
+  padding: 0 var(--space-2xs);
+  color: var(--color-ink);
+}
+.docs-body pre {
+  margin: var(--space-xs) 0;
+  padding: var(--space-lg);
+  overflow-x: auto;
+  font: 400 var(--text-sm) / 1.65 var(--font-outlier);
+  color: var(--color-ink-2);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.docs-body blockquote {
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-paper-2);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+}
+.doc-table {
+  overflow-x: auto;
+}
+.docs-body table {
+  margin-top: var(--space-xs);
+}
+.docs-body td {
+  color: var(--color-ink-2);
+  vertical-align: top;
+}
+.docs-body th,
+.docs-body td {
+  text-align: left;
+}
+.docs-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.docs-pager a {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.docs-pager a:hover {
+  background: var(--color-paper-2);
+}
+.docs-pager a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.docs-pager .next {
+  text-align: right;
+}
+.docs-pager small {
+  color: var(--color-muted);
+}
+.docs-loading {
+  min-height: 60vh;
+}
+@media (max-width: 60rem) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .docs-nav {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  }
+}

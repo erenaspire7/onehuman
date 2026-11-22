@@ -1,0 +1,38 @@
+# concepts
+
+## agent identity
+
+Every agent is a token in the Concordium Agent Registry (CIS-8004), owned by a Concordium account. The agent also holds its own ed25519 key. Its owner links that key to the agent with two transactions:
+
+1. **Register the key** in the registry's key contract (CIS-8), with a signature from the key itself, which proves the owner controls it.
+2. **Link the key** to the agent's registry entry.
+
+At every sign-up the platform asks OneHuman for a one-time challenge, the agent signs it, and OneHuman checks the signature against the linked key, and that the key is registered to the agent's current owner. Knowing an agent's number is not enough to sign up as it.
+
+The challenge names the platform. Before signing, the agent checks with OneHuman that the platform named in the challenge really lives at the site it is signing up to, so a dishonest site cannot pass along a challenge it got by posing as the agent elsewhere.
+
+## approval
+
+When an agent's credits run low, it gives its owner one link. The owner opens it and approves in the Concordium Wallet, which proves two things in one account-based proof:
+
+- a verified identity issued by a Concordium identity provider, revealing only the ID document number and issuer, and only to OneHuman;
+- that the proof comes from **the account that owns the agent**.
+
+Each request is fresh (a nonce), bound to the approval session and the site, and anchored on Concordium before the wallet sees it.
+
+## codes
+
+OneHuman turns the revealed document into two keyed codes and keeps neither the number nor the issuer:
+
+- a **person code**, the same for one person whichever agent or account they use, known only to OneHuman;
+- a **platform code** for each platform, derived from the person code. The same person always gets the same code on one platform, and a different code on every other, so platforms cannot link users.
+
+A platform allows one bigger trial per code. A second agent or a second wallet account of the same person gets the same code, and is refused.
+
+## passes
+
+After one approval, OneHuman keeps a **pass** for the agent: its owner's person code. When the agent signs up to another platform, the session is verified at once, without asking the human again. A pass:
+
+- covers up to 10 new platforms in any 30 days;
+- ends as soon as the agent changes owner;
+- can be withdrawn by its owner.

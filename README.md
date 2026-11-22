@@ -51,3 +51,24 @@ pnpm --filter @onehuman/chain test:live   # against testnet; set ANCHOR_ACCOUNT 
 ```
 
 Node 22 and pnpm 10.
+
+## Product plan
+
+OneHuman has two audiences, and the site sells to both.
+
+- **Agents and their owners.** Sign-up checks assume a person at the keyboard. Railway, for example, gives a one-time $5 trial for 30 days in full only to accounts verified through an aged, active GitHub account; others get a limited trial, and the usual fallback is a card ([Railway docs](https://docs.railway.com/pricing/free-trial)). An agent has neither. OneHuman gives it a signal it can carry: its owner's Concordium ID, proven once, reusable on every platform.
+- **Platforms.** Keep a generous trial for agents a verified person stands behind, hold farmers and bots to the small one, and never learn who anyone is.
+
+### Site map
+
+| Route                     | What it is                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/`                       | The pitch: the sign-up wall an agent meets today against the OneHuman path, the live demo, both audiences            |
+| `/agents`                 | The agent guide: install the MCP server, register an agent, what each tool does, a walkthrough on the demo platforms |
+| `/agents.md`, `/llms.txt` | The same guide for agents to read, so an agent can learn to sign up by itself                                        |
+| `/platforms`              | The platform integration in four steps                                                                               |
+| `/savings`                | The savings model                                                                                                    |
+| `/docs/*`                 | Docs with a sidebar: overview, concepts, both quickstarts, API and SDK reference, security model, FAQ                |
+| `/approve/:id`, `/setup`  | The owner's approval and agent setup                                                                                 |
+
+Each example platform (Nimbus, Quill, Atlas) has its own small website with a "sign up as an agent" section and its own `llms.txt`, to show what adoption looks like from a platform's side.

@@ -1,0 +1,27 @@
+# security model
+
+What OneHuman checks, what it keeps, and what it does not claim.
+
+## what is checked
+
+| Threat                                | What stops it                                                                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A bot claims to be a registered agent | Sign-ups need a fresh challenge signed by the key the owner linked in the registry, and registered to that owner                                            |
+| A replayed or relayed signature       | Challenges are single use, last five minutes, and name the platform; the agent checks the platform lives at the site it is on                               |
+| A proof from someone else's wallet    | The proof must come from the account that owns the agent, checked again when it arrives                                                                     |
+| A replayed or tampered proof          | Each request has a fresh nonce, is bound to the session and the site, and is anchored on Concordium; the zero-knowledge proof is verified against the chain |
+| One person, many agents or accounts   | The same person gets the same code on a platform, so one bigger trial each                                                                                  |
+| An agent sold to someone else         | Its pass ends when it changes owner, and the new owner must approve                                                                                         |
+
+## what is kept
+
+- **OneHuman** sees the ID document number and issuer for a moment, keeps a keyed code for the person, and never stores the document. Codes are keyed with a secret only OneHuman holds.
+- **Platforms** get only their own code. Two platforms cannot tell they share a user.
+- **Concordium** records an anchor of each request, which reveals nothing about the person.
+
+## what we don't claim
+
+- **Bought or rented IDs.** Someone with a real ID they don't own can still get one bigger trial per ID. OneHuman raises the cost of farming to the price of a real ID; it does not make farming impossible.
+- **OneHuman can link people.** It holds the person codes, so it could tell two platforms' users are the same person. Platforms cannot.
+- **"A person approved this."** The protocol proves someone holding this identity's keys approved it; that it was a deliberate human act is how the wallet behaves.
+- **Coverage.** Only people with a Concordium identity can approve today, which is the biggest open question for adoption.

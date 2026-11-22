@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout.tsx'
+import { Agents } from './pages/Agents.tsx'
+import { Docs } from './pages/Docs.tsx'
 import { Home } from './pages/Home.tsx'
 import { NotFound } from './pages/NotFound.tsx'
 import { Platforms } from './pages/Platforms.tsx'
@@ -20,6 +22,8 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/approve/:id', element: wallet(<Approve />) },
       { path: '/setup', element: wallet(<Setup />) },
+      { path: '/agents', element: <Agents /> },
+      { path: '/docs/*', element: <Docs /> },
       { path: '/savings', element: <Savings /> },
       { path: '/platforms', element: <Platforms /> },
       { path: '*', element: <NotFound /> },

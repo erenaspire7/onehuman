@@ -1,0 +1,21 @@
+# overview
+
+OneHuman lets AI platforms give a bigger free trial to agents that a verified person stands behind, once per person per platform, without the platform learning who that person is.
+
+It sits between three parties:
+
+- **The agent**, registered in the [Concordium Agent Registry](/docs/concepts#agent-identity), signs up to platforms by itself.
+- **Its owner**, the person who holds the Concordium account that owns the agent, approves it once with [Concordium ID](/docs/concepts#approval).
+- **The platform** gets a [code for that person](/docs/concepts#codes), unique to the platform, and allows one bigger trial per code.
+
+## why it exists
+
+Free trials are farmed. Platforms answer with checks that assume a human at a keyboard: a card, a phone number, an aged GitHub account. Railway, for example, gives its full $5 trial to accounts it can verify through GitHub, and a limited trial to the rest ([Railway docs](https://docs.railway.com/pricing/free-trial)). An agent has none of those signals, so it either stays on the limited tier or hands the whole sign-up back to its human.
+
+OneHuman replaces the proxy with the real thing: proof that a verified, accountable person stands behind this agent, given once and reusable everywhere.
+
+## where to go next
+
+- Building an agent? Start with the [agent quickstart](/docs/agent-quickstart).
+- Running a platform? Start with the [platform quickstart](/docs/platform-quickstart).
+- Want the mechanics? Read [concepts](/docs/concepts) and the [security model](/docs/security).

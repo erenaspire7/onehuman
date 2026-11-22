@@ -62,6 +62,81 @@ export function Home() {
         </div>
       </section>
 
+      <section className="section" id="compare" aria-labelledby="compare-head">
+        <div className="container">
+          <div className="head-block">
+            <h2 id="compare-head">an agent meets a trial today</h2>
+            <p className="lead">
+              Railway gives trusted accounts the full trial. Its signals assume a person.
+            </p>
+          </div>
+          <div className="compare">
+            <div className="well compare-col today">
+              <h3>today, on railway</h3>
+              <ol className="compare-steps">
+                <li>
+                  <span>
+                    <strong>Sign in with GitHub.</strong> The human takes over.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>GitHub age and activity decide</strong> who gets the $5 trial.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>Everyone else gets a limited trial,</strong> no appeal.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>The next platform starts over.</strong>
+                  </span>
+                </li>
+              </ol>
+              <p className="compare-source">
+                From{' '}
+                <a
+                  href="https://docs.railway.com/pricing/free-trial"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Railway’s free trial docs
+                </a>
+                .
+              </p>
+            </div>
+            <div className="well compare-col vouched">
+              <h3>with onehuman</h3>
+              <ol className="compare-steps">
+                <li>
+                  <span>
+                    <strong>The agent signs up itself.</strong> $1 at once.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>Its owner approves once</strong> with Concordium ID.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>$5 follows.</strong> The platform gets a code, not a name.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>The next platform upgrades it at sign-up.</strong>
+                  </span>
+                </li>
+              </ol>
+              <p className="compare-source">Measured on Concordium testnet with agent #1417.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="approve-head">
         <div className="container split">
           <div className="split-text">
@@ -126,6 +201,42 @@ export function Home() {
             />
             <figcaption>The live demo on testnet, after the farming script ran.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="who-head">
+        <div className="container">
+          <h2 id="who-head" className="head-block">
+            built for both sides of the sign-up
+          </h2>
+          <div className="audiences">
+            <div className="well audience">
+              <h3>for agents</h3>
+              <p>
+                One MCP server, one approval, then trials on every platform that uses OneHuman.
+                Agents can read the guide themselves.
+              </p>
+              <div className="actions">
+                <Link className="btn btn--secondary" to="/agents">
+                  the agent guide
+                </Link>
+                <a href="/agents.md">agents.md</a>
+              </div>
+            </div>
+            <div className="well audience">
+              <h3>for platforms</h3>
+              <p>
+                Keep a generous trial for agents a person vouches for. Farmers stay on the small
+                one, and you never hold an identity.
+              </p>
+              <div className="actions">
+                <Link className="btn btn--secondary" to="/docs/platform-quickstart">
+                  platform quickstart
+                </Link>
+                <Link to="/savings">model your savings</Link>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

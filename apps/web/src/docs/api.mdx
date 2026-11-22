@@ -1,0 +1,58 @@
+# api reference
+
+The verifier's HTTP API. Platform routes take the platform's API key as `Authorization: Bearer <key>`; the platform id comes from the key. Errors return `{ error, message }`.
+
+## platform routes
+
+| Method and path        | Body                                     | Returns                                                     |
+| ---------------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| `POST /v1/challenges`  | none                                     | `201 { challenge, expiresAt }`, single use, valid 5 minutes |
+| `POST /v1/sessions`    | `{ agentTokenId, challenge, signature }` | `201` a session                                             |
+| `GET /v1/sessions/:id` | none                                     | the session, for this platform only                         |
+
+A session:
+
+```json
+{
+  "id": "95e55403-b00e-4bb1-8078-f1fb0103b5ab",
+  "agentTokenId": "1417",
+  "status": "pending | verified | expired",
+  "verifiedBy": "approval | pass | null",
+  "identifier": "the person's code on your platform, once verified",
+  "approvalUrl": "for the agent's human while pending",
+  "expiresAt": 1795467857843
+}
+```
+
+## approval routes
+
+Called by the approval page in the owner's browser.
+
+| Method and path                       | Body               | Returns                                                            |
+| ------------------------------------- | ------------------ | ------------------------------------------------------------------ |
+| `GET /v1/config`                      | none               | network, accepted identity providers, platforms with their origins |
+| `GET /v1/approvals/:id`               | none               | platform, agent, owner account, status                             |
+| `POST /v1/approvals/:id/request`      | none               | the wallet request, anchored on Concordium once per approval       |
+| `POST /v1/approvals/:id/presentation` | `{ presentation }` | the approval, verified                                             |
+
+## errors
+
+| Code                                                    | Status | Meaning                                                                       |
+| ------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| `unauthorized`                                          | 401    | Missing or unknown API key                                                    |
+| `challenge_invalid`                                     | 401    | Unknown, used, expired, or another platform's challenge                       |
+| `agent_not_found`                                       | 404    | No such agent in the registry                                                 |
+| `agent_inactive`, `agent_key_missing`                   | 403    | The agent is revoked, or has no linked key                                    |
+| `agent_not_authenticated`                               | 403    | The signature isn't from the agent's linked key, or the key isn't its owner's |
+| `wrong_account`                                         | 403    | The proof came from an account that doesn't own the agent                     |
+| `session_not_found`                                     | 404    | No such session for this platform                                             |
+| `session_closed`, `request_not_issued`, `owner_changed` | 409    | The session is settled, the request wasn't issued, or the agent changed hands |
+| `session_expired`                                       | 410    | Approval links last a day                                                     |
+| `proof_*`                                               | 422    | The wallet proof failed, with the reason                                      |
+
+## sdk
+
+`@onehuman/sdk` wraps these routes:
+
+- `createOneHumanClient({ baseUrl, apiKey, platformId })` gives a platform `createChallenge()`, `openSession()` and `getSession()`, and throws `OneHumanError` with the code and status.
+- `createAgentSigner({ key, agentTokenId, verifierUrl })` gives an agent `signChallenge({ platformUrl, platformId, challenge })`, which refuses a challenge whose platform doesn't live at `platformUrl`.
