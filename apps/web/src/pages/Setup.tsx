@@ -13,10 +13,11 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Masthead } from '../components/Layout.tsx'
-import { api, shortAccount } from '../lib/api.ts'
+import { api, shortAccount, type ConnectStatus } from '../lib/api.ts'
 import {
   selectedAccount,
   sendContractCall,
+  sendSponsored,
   WalletError,
   WALLET_INSTALL_URL,
 } from '../lib/wallet.ts'
@@ -31,50 +32,181 @@ type Status = {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** A hosted connector's setup link: connect the wallet, so OneHuman knows which account to sign for. */
-function ConnectWallet({ token }: { token: string }) {
+/**
+ * A hosted connector's setup: three steps on one page. Connect the wallet; register the assistant
+ * (two transactions, OneHuman pays the fees); prove a Concordium ID once. Wallets that can't take
+ * sponsored transactions fall back to the classic setup link, where the person pays the fees.
+ */
+function ConnectSetup({ token }: { token: string }) {
   const navigate = useNavigate()
-  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState<ConnectStatus | null>(null)
+  const [account, setAccount] = useState<string | null>(null)
+  const [busy, setBusy] = useState<1 | 2 | 3 | null>(null)
+  const [progress, setProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [needsWallet, setNeedsWallet] = useState(false)
 
-  const start = async () => {
-    setBusy(true)
+  useEffect(() => {
+    api
+      .connectStatus(token)
+      .then(setStatus)
+      .catch((e: Error) => setError(e.message))
+  }, [token])
+
+  const attempt = async (step: 1 | 2 | 3, work: () => Promise<void>) => {
+    setBusy(step)
     setError(null)
     setNeedsWallet(false)
     try {
-      const account = await selectedAccount()
-      if (!account) throw new Error('Select an account in your wallet and try again.')
-      const { link } = await api.connectOwner(token, account)
-      const next = new URL(link)
-      navigate(`${next.pathname}${next.search}`, { replace: true })
+      await work()
     } catch (e) {
       if (e instanceof WalletError && e.code === 'no_wallet') setNeedsWallet(true)
       setError((e as Error).message)
     } finally {
-      setBusy(false)
+      setBusy(null)
+      setProgress(null)
     }
   }
+
+  const connect = () =>
+    attempt(1, async () => {
+      const selected = await selectedAccount()
+      if (!selected) throw new Error('Select an account in your wallet and try again.')
+      const next = await api.connectOwner(token, selected)
+      setAccount(selected)
+      setStatus(next)
+    })
+
+  // The registry's index can trail the chain by a few seconds.
+  const settle = async (done: (s: ConnectStatus) => boolean) => {
+    for (let i = 0; i < 12; i++) {
+      const next = await api.connectStatus(token)
+      setStatus(next)
+      if (done(next)) return next
+      await wait(2500)
+    }
+    throw new Error('The registry is taking a while to catch up. Try again in a moment.')
+  }
+
+  // After a reload the wallet isn't asked again: the owner is already on record.
+  const owner = account ?? status?.ownerAccount ?? null
+
+  const register = () =>
+    attempt(2, async () => {
+      if (!owner) return
+      if (!status?.sponsored) {
+        const { link } = await api.connectOwner(token, owner)
+        navigate(new URL(link).pathname + new URL(link).search)
+        return
+      }
+      try {
+        while (true) {
+          const now = await api.connectStatus(token)
+          if (now.agentId) break
+          const tx = await api.connectSponsor(token)
+          setProgress(
+            tx.step === 'key'
+              ? 'Approve 1 of 2 in your wallet: record the assistant’s key as yours.'
+              : 'Approve 2 of 2 in your wallet: register your assistant.',
+          )
+          await sendSponsored(owner, tx.transaction, tx.schema)
+          setProgress('Recording it on Concordium…')
+          await settle((s) => (tx.step === 'key' ? s.registered : Boolean(s.agentId)))
+        }
+      } catch (e) {
+        if (e instanceof WalletError && e.code === 'unsupported') {
+          // An older wallet: the classic setup, where the person pays the fees.
+          const { link } = await api.connectOwner(token, owner)
+          navigate(new URL(link).pathname + new URL(link).search)
+          return
+        }
+        throw e
+      }
+    })
+
+  const vouch = () =>
+    attempt(3, async () => {
+      const result = await api.connectVouch(token)
+      if (result.approvalId) navigate(`/approve/${result.approvalId}`)
+      else setStatus(await api.connectStatus(token))
+    })
+
+  const connected = Boolean(owner)
+  const registered = Boolean(status?.agentId)
+  const vouched = Boolean(status?.vouched)
+  const steps = [
+    {
+      n: 1 as const,
+      title: 'Connect your wallet',
+      body: 'Choose the account that will stand behind your assistant.',
+      ok: connected,
+      ready: true,
+      action: connect,
+      label: 'Connect wallet',
+    },
+    {
+      n: 2 as const,
+      title: 'Register your assistant',
+      body: status?.sponsored
+        ? 'Two approvals in your wallet. OneHuman pays the fees, so you need no CCD.'
+        : 'Two approvals in your wallet, which record your assistant in the Agent Registry.',
+      ok: registered,
+      ready: connected,
+      action: register,
+      label: 'Register',
+    },
+    {
+      n: 3 as const,
+      title: 'Prove you’re a real person',
+      body: 'Once, with your Concordium ID. Platforms only ever get a code, never who you are.',
+      ok: vouched,
+      ready: registered,
+      action: vouch,
+      label: 'Prove once',
+    },
+  ]
 
   return (
     <main>
       <Masthead
-        title="Vouch for your assistant."
-        lead="Once, from your Concordium Wallet. Afterwards your assistant gets the bigger trials on every platform that uses OneHuman, without asking you again."
+        title={vouched ? 'Your assistant is vouched for.' : 'Vouch for your assistant, once.'}
+        lead={
+          vouched
+            ? 'Go back to your chat and ask it again. Every platform that uses OneHuman gives it the bigger trial from its first sign-up.'
+            : 'Three steps in your Concordium Wallet, about a minute. After that, your assistant never needs to ask you again.'
+        }
       />
       <div className="container screen screen-grid">
-        <article className="well panel" aria-label="Connect your wallet">
+        <article className="well panel" aria-label="Set up your assistant">
           <ol className="steps-list">
-            <li>
-              <div>
-                <strong>Connect your wallet</strong>
-                <p>Choose the account that will stand behind your assistant.</p>
-              </div>
-              <button className="btn btn--primary" onClick={start} disabled={busy} aria-busy={busy}>
-                {busy ? 'Waiting for wallet' : 'Connect wallet'}
-              </button>
-            </li>
+            {steps.map((s) => (
+              <li key={s.n} className={s.ok ? 'ok' : ''}>
+                <div>
+                  <strong>
+                    {s.n}. {s.title}
+                  </strong>
+                  <p>{busy === s.n && progress ? progress : s.body}</p>
+                </div>
+                {s.ok ? (
+                  <span className="readout live">done</span>
+                ) : (
+                  <button
+                    className="btn btn--primary"
+                    onClick={s.action}
+                    disabled={busy !== null || !s.ready || !status}
+                    aria-busy={busy === s.n}
+                  >
+                    {busy === s.n ? 'Waiting for wallet' : s.label}
+                  </button>
+                )}
+              </li>
+            ))}
           </ol>
+          {status?.agentId && (
+            <p className="muted small">
+              Registered as agent #{status.agentId} in the Concordium Agent Registry.
+            </p>
+          )}
           {error && (
             <div className="notice error" role="alert">
               <strong>That didn’t go through</strong>
@@ -88,16 +220,23 @@ function ConnectWallet({ token }: { token: string }) {
               </span>
             </div>
           )}
+          {vouched && (
+            <div className="result" role="status">
+              <span className="readout live">vouched</span>
+              <strong>your assistant can sign up anywhere</strong>
+              <small className="muted">Go back to your chat and ask it again.</small>
+            </div>
+          )}
         </article>
         <aside className="screen-aside">
-          <h2>What happens next</h2>
+          <h2>What you’re agreeing to</h2>
           <p>
-            Two transactions register your assistant in the Concordium Agent Registry, with a key
-            only OneHuman holds for it. Nothing about your identity is shared yet.
+            Your assistant gets its own key, which OneHuman holds for it. The two approvals record
+            in the Concordium Agent Registry that the key and the assistant are yours.
           </p>
           <p>
-            The first time a platform offers the bigger trial, you approve once with your Concordium
-            ID. Each platform only ever learns its own code for you.
+            Your Concordium ID shares your document number and issuer with OneHuman only. Each
+            platform gets a different code for you, so none can link you to another.
           </p>
         </aside>
       </div>
@@ -209,7 +348,7 @@ export function Setup() {
   const done = status?.registered && status.linked
 
   if (!valid && /^[0-9a-f]{32}$/.test(connectToken) && !ownerParam) {
-    return <ConnectWallet token={connectToken} />
+    return <ConnectSetup token={connectToken} />
   }
 
   if (!valid) {
@@ -318,7 +457,9 @@ export function Setup() {
               <strong>platforms can now recognise agent #{status.agentId}</strong>
               <small className="muted">
                 {connectToken ? (
-                  'Go back to your chat and ask your assistant to try again.'
+                  <a href={`/setup?connect=${connectToken}`}>
+                    Next: prove you’re a real person, once
+                  </a>
                 ) : isNew ? (
                   <>
                     Start your agent with{' '}

@@ -6,7 +6,8 @@ import { createApp } from './http.ts'
 import { createVerifier } from './service.ts'
 import type { Store } from './store.ts'
 
-export async function buildApp(
+/** The verifier with its HTTP app, the chain it runs on, and the sponsor (when an anchor is set). */
+export async function buildVerifier(
   config: VerifierConfig,
   store: Store,
   options: Pick<Parameters<typeof createVerifier>[0], 'onPresentationAccepted'> = {},
@@ -28,7 +29,7 @@ export async function buildApp(
     resourceId: config.webOrigin,
     ...options,
   })
-  return createApp({
+  const app = createApp({
     verifier,
     platformKeys: config.platformKeys,
     adminKey: config.adminKey,
@@ -39,4 +40,13 @@ export async function buildApp(
       platforms: [...config.platforms.values()],
     },
   })
+  return { app, verifier, chain }
+}
+
+export async function buildApp(
+  config: VerifierConfig,
+  store: Store,
+  options: Pick<Parameters<typeof createVerifier>[0], 'onPresentationAccepted'> = {},
+) {
+  return (await buildVerifier(config, store, options)).app
 }

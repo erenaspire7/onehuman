@@ -140,17 +140,27 @@ export function Approve() {
   const busy = step !== 'idle' && step !== 'done'
   const problem = error ? explain(error, approval) : null
   const platform = approval.platform.name
+  // Vouching at setup: no platform asked yet, every platform gets its own code later.
+  const setup = approval.kind === 'setup'
 
   return (
     <main>
       <Masthead
         title={
-          verified ? 'Approved, once.' : `Agent #${approval.agentTokenId} asks you to vouch for it.`
+          verified
+            ? 'Approved, once.'
+            : setup
+              ? 'Prove you’re a real person, once.'
+              : `Agent #${approval.agentTokenId} asks you to vouch for it.`
         }
         lead={
-          verified
-            ? `Agent #${approval.agentTokenId} has the bigger trial on ${platform}. Other platforms using OneHuman upgrade it without asking you again.`
-            : `It wants the bigger trial on ${platform}. Approve once with your Concordium wallet and other platforms upgrade it too.`
+          setup
+            ? verified
+              ? 'Your assistant gets the bigger trial on every platform that uses OneHuman, from its first sign-up. Go back to your chat and ask it again.'
+              : 'The last step. Your wallet proves your Concordium ID, and your assistant gets the bigger trial everywhere from then on.'
+            : verified
+              ? `Agent #${approval.agentTokenId} has the bigger trial on ${platform}. Other platforms using OneHuman upgrade it without asking you again.`
+              : `It wants the bigger trial on ${platform}. Approve once with your Concordium wallet and other platforms upgrade it too.`
         }
       />
       <div className="container screen screen-grid">
@@ -160,12 +170,14 @@ export function Approve() {
               <dt>Agent</dt>
               <dd>#{approval.agentTokenId} in the Concordium Agent Registry</dd>
             </div>
-            <div>
-              <dt>Platform</dt>
-              <dd>
-                {platform} <span className="readout">{approval.platform.origin}</span>
-              </dd>
-            </div>
+            {!setup && (
+              <div>
+                <dt>Platform</dt>
+                <dd>
+                  {platform} <span className="readout">{approval.platform.origin}</span>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Prove with</dt>
               <dd>
@@ -181,16 +193,26 @@ export function Approve() {
               <dd>Your ID document number and issuer, with OneHuman only.</dd>
             </div>
             <div>
-              <dt>{platform} gets</dt>
-              <dd>A code unique to {platform}, the same each time. Never your name or document.</dd>
+              <dt>{setup ? 'Platforms get' : `${platform} gets`}</dt>
+              <dd>
+                {setup
+                  ? 'Each a code unique to it, the same each time. Never your name or document.'
+                  : `A code unique to ${platform}, the same each time. Never your name or document.`}
+              </dd>
             </div>
           </dl>
 
           {verified && (
             <div className="result" role="status">
               <span className="readout live">status verified</span>
-              <strong>the agent picks this up on its next check</strong>
-              <small className="muted">You can close this tab.</small>
+              <strong>
+                {setup
+                  ? 'your assistant is vouched for'
+                  : 'the agent picks this up on its next check'}
+              </strong>
+              <small className="muted">
+                {setup ? 'Go back to your chat and ask it again.' : 'You can close this tab.'}
+              </small>
             </div>
           )}
 
@@ -258,8 +280,9 @@ export function Approve() {
           <h2>What happens to your ID</h2>
           <p>
             Your wallet proves your identity with Concordium ID and shows the document number and
-            issuer to OneHuman only. OneHuman turns them into a code for {platform} and keeps a
-            sealed code for you, never the document.
+            issuer to OneHuman only. OneHuman turns them into a code for{' '}
+            {setup ? 'each platform' : platform} and keeps a sealed code for you, never the
+            document.
           </p>
           <p>
             The approval covers up to 10 new platforms a month, and ends if the agent changes owner.

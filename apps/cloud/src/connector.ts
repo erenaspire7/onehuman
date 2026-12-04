@@ -6,7 +6,12 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { newAgentLink } from '@onehuman/agent-mcp/identity'
 import { registerTools } from '@onehuman/agent-mcp/tools'
 import { createTrials, type Trials } from '@onehuman/agent-mcp/trials'
-import { createRegistryClient, type NetworkName } from '@onehuman/chain/registry'
+import type { Sponsor } from '@onehuman/chain'
+import {
+  createRegistryClient,
+  ED25519_KEY_NAMESPACE,
+  type NetworkName,
+} from '@onehuman/chain/registry'
 import { generateAgentKey, importAgentKey, toHex, utf8, type AgentKey } from '@onehuman/core'
 import { createAgentSigner } from '@onehuman/sdk'
 import { Hono } from 'hono'
@@ -22,7 +27,15 @@ export interface Connection {
   agentTokenId: string | null
   /** Platform name to the API key the platform issued at sign-up. */
   accounts: Record<string, string>
+  /** Sponsored transactions handed out, capped so a setup link can't drain the sponsor. */
+  sponsored?: number
   createdAt: number
+}
+
+/** The verifier calls setup needs: vouching before any platform asks. */
+export interface SetupVerifier {
+  openSetupSession(agentTokenId: string): Promise<{ id: string } | null>
+  hasPass(agentTokenId: string, ownerAccount: string): Promise<boolean>
 }
 
 export interface ConnectorDeps {
@@ -34,9 +47,13 @@ export interface ConnectorDeps {
   platforms: Record<string, string>
   /** Reaches the other apps in this Worker without leaving it. */
   fetch: typeof fetch
+  verifier: SetupVerifier
+  /** Pays the fees for the person's registry transactions; absent when no anchor is set. */
+  sponsor?: Sponsor
 }
 
 const MAX_CONNECTIONS = 5000
+const MAX_SPONSORED = 6
 const ACCOUNT = /^[1-9A-HJ-NP-Za-km-z]{40,60}$/
 
 const randomHex = (bytes: number) => toHex(crypto.getRandomValues(new Uint8Array(bytes)))
@@ -81,7 +98,7 @@ export function createConnector(deps: ConnectorDeps) {
   const vouchFirst = (c: Connection) =>
     'Before you can sign up anywhere, the person you are helping needs to vouch for you once. ' +
     `Ask them to open this link: ${setupUrl(c)}\n` +
-    'It takes two approvals in their Concordium Wallet. Once they are done, try again.'
+    'It takes a minute in their Concordium Wallet, with no fees to pay. Once they are done, try again.'
 
   /** Until the agent is registered, every tool explains the one-time setup instead. */
   function notYet(c: Connection): Trials {
@@ -142,11 +159,41 @@ export function createConnector(deps: ConnectorDeps) {
   const bySetupToken = (token: string) =>
     [...deps.connections.values()].find((c) => c.setupToken === token) ?? null
 
-  // The setup page, once the person has connected their wallet: the agent's key signs a message
-  // naming their account, which the registry requires before the key can be registered to it.
+  const externalKey = async (c: Connection) => ({
+    namespace: ED25519_KEY_NAMESPACE,
+    keyType: 'ed25519' as const,
+    publicKeyHex: (await keyOf(c)).publicKeyHex,
+  })
+
+  /** Where setup stands: key registered to the owner, agent registered with it, owner vouched. */
+  async function status(c: Connection) {
+    const owner = c.ownerAccount
+    const registered = owner ? (await registry.keyOwner(await externalKey(c))) === owner : false
+    const agentId = registered ? await resolveAgent(c) : null
+    const vouched = agentId && owner ? await deps.verifier.hasPass(agentId, owner) : false
+    return {
+      ownerAccount: owner,
+      registered,
+      agentId,
+      vouched,
+      sponsored: Boolean(deps.sponsor),
+    }
+  }
+
+  const withConnection = (token: string) => bySetupToken(token)
+  const notFound = { error: 'not_found', message: 'Unknown setup link.' }
+
+  app.get('/v1/connect/:token', async (c) => {
+    const connection = withConnection(c.req.param('token'))
+    if (!connection) return c.json(notFound, 404)
+    return c.json(await status(connection))
+  })
+
+  // The setup page, once the person has connected their wallet. Also returns the classic setup
+  // link (the person pays the fees), for wallets that can't take sponsored transactions.
   app.post('/v1/connect/:token/owner', async (c) => {
-    const connection = bySetupToken(c.req.param('token'))
-    if (!connection) return c.json({ error: 'not_found', message: 'Unknown setup link.' }, 404)
+    const connection = withConnection(c.req.param('token'))
+    if (!connection) return c.json(notFound, 404)
     const body = (await c.req.json().catch(() => ({}))) as { ownerAccount?: unknown }
     const owner = typeof body.ownerAccount === 'string' ? body.ownerAccount : ''
     if (!ACCOUNT.test(owner)) return c.json({ error: 'bad_request', message: 'Bad account.' }, 400)
@@ -162,7 +209,55 @@ export function createConnector(deps: ConnectorDeps) {
       network: deps.network,
       webUrl: deps.webOrigin,
     })
-    return c.json({ link: `${link}&connect=${connection.setupToken}` })
+    return c.json({
+      ...(await status(connection)),
+      link: `${link}&connect=${connection.setupToken}`,
+    })
+  })
+
+  // One registry transaction for the person to sign, with OneHuman paying the fee: first the key
+  // is registered to their account, then the agent is registered with that key linked.
+  app.post('/v1/connect/:token/sponsor', async (c) => {
+    const connection = withConnection(c.req.param('token'))
+    if (!connection) return c.json(notFound, 404)
+    const owner = connection.ownerAccount
+    if (!deps.sponsor || !owner)
+      return c.json({ error: 'unavailable', message: 'Sponsoring is not available.' }, 409)
+    if ((connection.sponsored ?? 0) >= MAX_SPONSORED)
+      return c.json(
+        { error: 'limit', message: 'This setup link has used its sponsored fees.' },
+        429,
+      )
+    const now = await status(connection)
+    if (now.agentId) return c.json({ error: 'done', message: 'Already registered.' }, 409)
+    const key = await externalKey(connection)
+    const contracts = await registry.contracts()
+    const call = now.registered
+      ? await registry.buildRegisterAgent({ key, sender: owner })
+      : await registry.buildRegisterKey({
+          key,
+          sender: owner,
+          signatureHex: await (
+            await keyOf(connection)
+          ).signBytes(await registry.registrationBytes({ key, ownerAccount: owner })),
+        })
+    const moduleRef = now.registered ? contracts.agents.moduleRef : contracts.keys.moduleRef
+    connection.sponsored = (connection.sponsored ?? 0) + 1
+    return c.json({
+      step: now.registered ? 'agent' : 'key',
+      ...(await deps.sponsor.sponsor(call, owner, moduleRef)),
+    })
+  })
+
+  // The last step: the owner proves their Concordium ID once, on the approval page.
+  app.post('/v1/connect/:token/vouch', async (c) => {
+    const connection = withConnection(c.req.param('token'))
+    if (!connection) return c.json(notFound, 404)
+    const now = await status(connection)
+    if (!now.agentId)
+      return c.json({ error: 'not_registered', message: 'Register the assistant first.' }, 409)
+    const opened = await deps.verifier.openSetupSession(now.agentId)
+    return c.json(opened ? { approvalId: opened.id } : { vouched: true })
   })
 
   app.all('/mcp/:secret', async (c) => {

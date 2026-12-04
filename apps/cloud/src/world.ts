@@ -7,7 +7,7 @@ import type { NetworkName } from '@onehuman/chain'
 import { createDashboardApp } from '@onehuman/examples/dashboard'
 import { createProductApp } from '@onehuman/examples/http'
 import { createProduct, type Product, type ProductSnapshot } from '@onehuman/examples/product'
-import { buildApp } from '@onehuman/verifier/build'
+import { buildVerifier } from '@onehuman/verifier/build'
 import { readConfig } from '@onehuman/verifier/config'
 import { createMemoryStore, type StoreSnapshot } from '@onehuman/verifier/store'
 import { createOneHumanClient } from '@onehuman/sdk'
@@ -52,7 +52,8 @@ export class World extends DurableObject<Env> {
     const store = createMemoryStore()
     const saved = await storage.get<StoreSnapshot>('verifier')
     if (saved) store.load(saved)
-    const verifier = await buildApp(readConfig(env as unknown as Record<string, string>), store)
+    const built = await buildVerifier(readConfig(env as unknown as Record<string, string>), store)
+    const verifier = built.app
 
     // ---- The demo platforms ----
     const usage: Usage = (await storage.get<Usage>('ai-usage')) ?? { day: '', calls: 0 }
@@ -104,6 +105,8 @@ export class World extends DurableObject<Env> {
       network: (env.NETWORK ?? 'testnet') as NetworkName,
       platforms: Object.fromEntries(platforms.map((p) => [p.name, p.origin])),
       fetch: localFetch,
+      verifier: built.verifier,
+      sponsor: built.chain.sponsor,
     })
 
     function route(origin: string, path: string): App | null {

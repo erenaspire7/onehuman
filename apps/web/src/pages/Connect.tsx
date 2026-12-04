@@ -127,11 +127,12 @@ export function Connect() {
           <h2>Then just ask</h2>
           <p>
             “Sign me up for Nimbus and draft my launch post.” The first time, your assistant hands
-            you a link to vouch for it: two approvals in your Concordium Wallet.
+            you a link to vouch for it: about a minute in your Concordium Wallet, with no fees to
+            pay.
           </p>
           <p>
-            When a trial runs low, it asks once more, and you approve with your Concordium ID. Every
-            other platform then upgrades it without asking.
+            After that, every platform that uses OneHuman gives it the bigger trial from its first
+            sign-up. It never needs to ask you again.
           </p>
         </aside>
       </div>

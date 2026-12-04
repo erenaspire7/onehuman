@@ -1,5 +1,6 @@
 // The Concordium Browser Wallet: asking it for an ID proof, and for contract transactions.
 import { detectConcordiumProvider, type WalletApi } from '@concordium/browser-wallet-api-helpers'
+import { Buffer } from 'buffer'
 import {
   AccountTransactionType,
   CcdAmount,
@@ -8,6 +9,7 @@ import {
   Energy,
   ModuleReference,
   ReceiveName,
+  Transaction,
   TransactionHash,
   VerificationRequestV1,
 } from '@concordium/web-sdk'
@@ -17,7 +19,7 @@ export const WALLET_INSTALL_URL =
 
 export class WalletError extends Error {
   constructor(
-    readonly code: 'no_wallet' | 'declined' | 'wrong_account' | 'failed',
+    readonly code: 'no_wallet' | 'declined' | 'wrong_account' | 'failed' | 'unsupported',
     message: string,
   ) {
     super(message)
@@ -93,6 +95,43 @@ export async function sendContractCall(
       call.parameterJson as never,
       { type: 'module', value: btoa(String.fromCharCode(...bytes)) },
     )
+  } catch (error) {
+    if (declined(error))
+      throw new WalletError('declined', 'You declined the transaction in the wallet.')
+    throw new WalletError('failed', String((error as Error)?.message ?? error))
+  }
+  const outcome = await grpc.waitForTransactionFinalization(
+    TransactionHash.fromHexString(hash),
+    180_000,
+  )
+  const summary = outcome.summary as { type?: string; transactionType?: string } | null
+  if (summary?.type === 'accountTransaction' && summary.transactionType === 'failed') {
+    throw new WalletError('failed', 'The Agent Registry rejected the transaction.')
+  }
+}
+
+/**
+ * Signs and sends a transaction OneHuman built and sponsored (it pays the fee), then waits for it
+ * to finalise. Throws WalletError 'unsupported' when the wallet can't take sponsored transactions.
+ */
+export async function sendSponsored(
+  sender: string,
+  transactionJson: string,
+  schemaBase64: string,
+): Promise<void> {
+  const provider = await wallet()
+  if (typeof provider.sendSponsoredTransaction !== 'function') {
+    throw new WalletError('unsupported', 'This wallet version can’t take sponsored transactions.')
+  }
+  const grpc = new ConcordiumGRPCClient(await provider.grpcTransport)
+  const transaction = Transaction.fromJSONString(transactionJson, Transaction.signableFromJSON)
+  let hash: string
+  try {
+    // The wallet takes the module schema as a Node-style Buffer.
+    hash = await provider.sendSponsoredTransaction(sender, transaction as never, {
+      type: 'ModuleSchema',
+      value: Buffer.from(schemaBase64, 'base64'),
+    })
   } catch (error) {
     if (declined(error))
       throw new WalletError('declined', 'You declined the transaction in the wallet.')

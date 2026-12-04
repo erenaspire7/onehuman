@@ -238,3 +238,41 @@ describe('passes', () => {
     expect(await t.verifier.revokePass('995')).toBe(false)
   })
 })
+
+describe('vouching at setup', () => {
+  it('keeps a pass, so the first sign-up on any platform is verified at once', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    const opened = await t.verifier.openSetupSession('995')
+    expect(opened).not.toBeNull()
+    const view = await t.approve(opened!.id)
+    expect(view).toMatchObject({
+      kind: 'setup',
+      status: 'verified',
+      platform: { name: 'OneHuman' },
+    })
+
+    const nimbus = await t.signUp('nimbus', '995')
+    expect(nimbus).toMatchObject({ status: 'verified', verifiedBy: 'pass', approvalUrl: null })
+    expect(nimbus.identifier).toMatch(/^[0-9a-f]{64}$/)
+    const quill = await t.signUp('quill', '995')
+    expect(quill.identifier).not.toBe(nimbus.identifier)
+  })
+
+  it('has nothing to approve once the owner has vouched', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    const opened = await t.verifier.openSetupSession('995')
+    await t.approve(opened!.id)
+    expect(await t.verifier.openSetupSession('995')).toBeNull()
+  })
+
+  it('is never visible to platforms', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    const opened = await t.verifier.openSetupSession('995')
+    await expect(t.verifier.getSession('nimbus', opened!.id)).rejects.toMatchObject({
+      code: 'session_not_found',
+    })
+  })
+})

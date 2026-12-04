@@ -5,6 +5,9 @@
 //    (a pass), the session is verified at once. Otherwise it waits for the owner's approval.
 // 3. The owner opens the approval, and their wallet proves their ID from the account that owns
 //    the agent. OneHuman turns the document into a code for this platform and keeps a pass.
+//
+// Or the owner vouches at setup (openSetupSession): the same proof, with no platform involved,
+// keeps the pass straight away, so every platform verifies the agent at its first sign-up.
 import type {
   PresentationFailure,
   ProofChecker,
@@ -86,6 +89,8 @@ export interface SessionView {
 /** What the person approving sees. */
 export interface ApprovalView {
   id: string
+  /** 'setup' when the owner vouches before any platform asks. */
+  kind: 'platform' | 'setup'
   platform: Platform
   agentTokenId: string
   ownerAccount: string
@@ -94,6 +99,8 @@ export interface ApprovalView {
 }
 
 const DAY = 24 * 60 * 60 * 1000
+/** The platform id of a setup session: the owner vouching before any platform asks. */
+export const SETUP = '_setup'
 
 export function createVerifier(deps: VerifierDeps) {
   const now = deps.now ?? Date.now
@@ -102,7 +109,9 @@ export function createVerifier(deps: VerifierDeps) {
   const { store, registry } = deps
 
   const platformOf = (id: string): Platform =>
-    deps.platforms.get(id) ?? { id, name: id, origin: '' }
+    id === SETUP
+      ? { id, name: 'OneHuman', origin: deps.resourceId }
+      : (deps.platforms.get(id) ?? { id, name: id, origin: '' })
 
   async function load(id: string): Promise<Session> {
     const session = await store.getSession(id)
@@ -128,7 +137,9 @@ export function createVerifier(deps: VerifierDeps) {
 
   const anchoring = new Map<string, Promise<unknown>>()
   const requestPurpose = (session: Session) =>
-    `Approve agent #${session.agentTokenId} for a bigger trial on ${platformOf(session.platformId).name}`
+    session.platformId === SETUP
+      ? `Vouch for agent #${session.agentTokenId} with OneHuman`
+      : `Approve agent #${session.agentTokenId} for a bigger trial on ${platformOf(session.platformId).name}`
 
   async function anchorFor(session: Session): Promise<unknown> {
     const nonce = randomHex(32)
@@ -147,6 +158,7 @@ export function createVerifier(deps: VerifierDeps) {
   function approvalView(s: Session): ApprovalView {
     return {
       id: s.id,
+      kind: s.platformId === SETUP ? 'setup' : 'platform',
       platform: platformOf(s.platformId),
       agentTokenId: s.agentTokenId,
       ownerAccount: s.ownerAccount,
@@ -236,6 +248,34 @@ export function createVerifier(deps: VerifierDeps) {
       return sessionView(session)
     },
 
+    /**
+     * The owner vouches at setup, before any platform asks. Returns null when the agent already
+     * has a pass from its current owner, so there is nothing to approve.
+     */
+    async openSetupSession(agentTokenId: string): Promise<{ id: string } | null> {
+      const agent = await registry.agent(agentTokenId)
+      if (!agent) throw new VerifierError('agent_not_found')
+      if (!agent.active) throw new VerifierError('agent_inactive')
+      if (!agent.linkedKey) throw new VerifierError('agent_key_missing')
+      const pass = await store.getPass(agent.tokenId)
+      if (pass?.ownerAccount === agent.ownerAccount) return null
+      const at = now()
+      const session: Session = {
+        id: crypto.randomUUID(),
+        platformId: SETUP,
+        agentTokenId: agent.tokenId,
+        ownerAccount: agent.ownerAccount,
+        status: 'pending',
+        verifiedBy: null,
+        identifier: null,
+        createdAt: at,
+        expiresAt: at + ttl,
+        request: null,
+      }
+      await store.putSession(session)
+      return { id: session.id }
+    },
+
     async getSession(platformId: string, id: string): Promise<SessionView> {
       const session = await load(id)
       // Platforms can only see their own sessions; don't reveal that others exist.
@@ -290,6 +330,15 @@ export function createVerifier(deps: VerifierDeps) {
       deps.onPresentationAccepted?.({ context, presentation })
       const personCode = await deps.codes.personCode(result.document)
       const at = now()
+      if (session.platformId === SETUP) {
+        // Vouching at setup: keep the pass; each platform gets its code at its own sign-up.
+        await store.putPass(newPass(session.agentTokenId, session.ownerAccount, personCode, at))
+        session.status = 'verified'
+        session.verifiedBy = 'approval'
+        session.request = null
+        await store.putSession(session)
+        return approvalView(session)
+      }
       const decision = usePass(
         newPass(session.agentTokenId, session.ownerAccount, personCode, at),
         { ownerAccount: session.ownerAccount, platformId: session.platformId, now: at },
@@ -303,6 +352,11 @@ export function createVerifier(deps: VerifierDeps) {
       session.request = null
       await store.putSession(session)
       return approvalView(session)
+    },
+
+    /** Whether the agent's current owner has vouched for it (it holds a pass). */
+    async hasPass(agentTokenId: string, ownerAccount: string): Promise<boolean> {
+      return (await store.getPass(agentTokenId))?.ownerAccount === ownerAccount
     },
 
     /** Withdraws an agent's approval, so its owner must approve again. */

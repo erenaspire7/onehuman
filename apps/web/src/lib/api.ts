@@ -10,11 +10,21 @@ export const DEMO_URL = (import.meta.env.VITE_DEMO_URL ?? 'http://localhost:5179
 
 export interface Approval {
   id: string
+  kind: 'platform' | 'setup'
   platform: { id: string; name: string; origin: string }
   agentTokenId: string
   ownerAccount: string
   status: 'pending' | 'verified' | 'expired'
   expiresAt: number
+}
+
+export interface ConnectStatus {
+  ownerAccount: string | null
+  registered: boolean
+  agentId: string | null
+  vouched: boolean
+  /** Whether OneHuman pays the registry fees. */
+  sponsored: boolean
 }
 
 export interface PublicConfig {
@@ -64,11 +74,28 @@ export const api = {
   approval: (id: string) => call<Approval>('GET', `/v1/approvals/${encodeURIComponent(id)}`),
   request: (id: string) =>
     call<{ request: unknown }>('POST', `/v1/approvals/${encodeURIComponent(id)}/request`),
-  /** Hosted connectors: sign the new agent's registration for this account. */
+  /** Hosted connectors: where setup stands. */
+  connectStatus: (token: string) =>
+    call<ConnectStatus>('GET', `/v1/connect/${encodeURIComponent(token)}`),
+  /** Hosted connectors: the owner's account, plus the classic setup link as a fallback. */
   connectOwner: (token: string, ownerAccount: string) =>
-    call<{ link: string }>('POST', `/v1/connect/${encodeURIComponent(token)}/owner`, {
-      ownerAccount,
-    }),
+    call<ConnectStatus & { link: string }>(
+      'POST',
+      `/v1/connect/${encodeURIComponent(token)}/owner`,
+      { ownerAccount },
+    ),
+  /** Hosted connectors: the next registry transaction, with OneHuman paying the fee. */
+  connectSponsor: (token: string) =>
+    call<{ step: 'key' | 'agent'; transaction: string; schema: string }>(
+      'POST',
+      `/v1/connect/${encodeURIComponent(token)}/sponsor`,
+    ),
+  /** Hosted connectors: open the one Concordium ID approval. */
+  connectVouch: (token: string) =>
+    call<{ approvalId?: string; vouched?: boolean }>(
+      'POST',
+      `/v1/connect/${encodeURIComponent(token)}/vouch`,
+    ),
   /** A new private connector link for ChatGPT or the Claude app. */
   createConnector: () => call<{ url: string }>('POST', '/v1/connect'),
   submit: (id: string, presentation: unknown) =>
