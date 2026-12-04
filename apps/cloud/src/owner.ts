@@ -45,6 +45,11 @@ export interface OwnerDeps {
 }
 
 const MAX_CAP_MICRO = 1_000_000_000 // 1,000 CCD a month
+// The SDK's CcdAmount prints as CCD ("2"), so read its microCCD explicitly.
+const microOf = (value: unknown) =>
+  value && typeof value === 'object' && 'microCcdAmount' in value
+    ? Number((value as { microCcdAmount: bigint }).microCcdAmount)
+    : Number(value)
 const address = (value: unknown) =>
   value && typeof value === 'object' && 'address' in value
     ? AccountAddress.toBase58(value as AccountAddress.Type)
@@ -226,7 +231,7 @@ export function createOwnerApp(deps: OwnerDeps) {
         },
         422,
       )
-    const micro = Number(s.transfer?.amount)
+    const micro = microOf(s.transfer?.amount)
     const budget = (hosted.budget ??= newBudget())
     budget.depositedMicro += micro
     budget.deposits.push({ at: now(), micro, transaction })

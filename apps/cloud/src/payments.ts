@@ -84,7 +84,12 @@ function facilitatorSigner(grpc: ConcordiumGRPCClient, sponsor: ChainAccount, ne
         status: failed ? ('failed' as const) : ('finalized' as const),
         sender: String(summary.sender ?? ''),
         recipient: summary.transfer?.to ? String(summary.transfer.to) : undefined,
-        amount: summary.transfer?.amount ? String(summary.transfer.amount) : undefined,
+        amount:
+          summary.transfer?.amount && typeof summary.transfer.amount === 'object'
+            ? String((summary.transfer.amount as { microCcdAmount: bigint }).microCcdAmount)
+            : summary.transfer?.amount
+              ? String(summary.transfer.amount)
+              : undefined,
       }
     },
     getTokenBalance: async () => undefined,
