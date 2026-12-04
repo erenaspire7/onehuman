@@ -39,6 +39,8 @@ export const FOOTER: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'Overview', to: '/docs' },
       { label: 'Ease of adoption', to: '/docs/adoption' },
+      { label: 'Your assistant', to: '/docs/assistant' },
+      { label: 'Payments over x402', to: '/docs/payments' },
       { label: 'Agent quickstart', to: '/docs/agent-quickstart' },
       { label: 'Platform quickstart', to: '/docs/platform-quickstart' },
       { label: 'API reference', to: '/docs/api' },

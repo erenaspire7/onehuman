@@ -72,3 +72,19 @@ assistant", since the video shows the site.
 
 Screen captures of the Claude app chat, the wallet approval, the dashboard's $5 tile lighting up
 and Quill's instant upgrade, cut against the voiceover and music.
+
+## Status, 4 December (evening)
+
+Built and live:
+- [x] True "vouch once": setup and Concordium ID proof on one page, with registry fees sponsored.
+- [x] My assistant: wallet sign-in, sign-ups, credits, pause everywhere.
+- [x] Payments past the trial: x402 on Concordium, from a budget within a monthly cap.
+- [x] Homepage and docs rewritten for everyone; new docs pages for Your assistant and Payments
+      over x402; README rewritten.
+- [x] Demo reset (`run reset-demo -- --seed`), and farming kept off the agents' AI allowance.
+
+Left:
+- [ ] The UI pass, from the user's direction (before recording, then recapture the homepage images).
+- [ ] ChatGPT check (the user, later).
+- [ ] Script and video (3 minutes), with ElevenLabs. Its MCP server timed out on the last restart.
+- [ ] Submission: finish SUBMISSION.md, open every CCDScan link, make the repo public.

@@ -1,0 +1,45 @@
+# Payments over x402
+
+When a trial runs out, an assistant can pay the platform for more credits by itself, in CCD, within a cap its person sets. Payments use [x402](https://www.x402.org/), the HTTP payment protocol, on Concordium.
+
+## How a payment goes
+
+1. The assistant asks the platform for more credits: `POST /v1/credits`.
+2. The platform answers **402 Payment Required**, naming the price, the asset (CCD), who to pay, and the facilitator who pays the fee.
+3. OneHuman checks the person's budget: enough balance, and under this month's cap.
+4. OneHuman's budget account signs a CCD transfer to the platform, naming the facilitator as **sponsor**, and sends it with the request.
+5. The facilitator checks the transfer, adds its sponsor signature (so it pays the network fee), submits it, and waits for finality on Concordium (a few seconds).
+6. Only then does the platform grant the credits. The assistant carries on with its task.
+
+The scheme is `exact` from [`@x402/concordium`](https://www.npmjs.com/package/@x402/concordium): a V1 sponsored transaction, so neither the person nor the assistant handles fees.
+
+## For people
+
+- **Budget:** you deposit CCD from your wallet into OneHuman's budget account, for your assistant. OneHuman keeps each assistant's balance.
+- **Cap:** the most it may spend in a calendar month. A payment that would pass it is refused, and your assistant tells you so.
+- **Record:** every deposit and payment is a transaction on Concordium, listed on [My assistant](/assistant).
+
+The budget is custodial for now: your deposit sits in OneHuman's account. Moving it to a contract or a token allowance you control is on the path to production.
+
+## For platforms
+
+Put a paywall in front of the route that sells credits. The demo platforms use `@x402/core`'s resource server with the Concordium server scheme:
+
+```ts
+import { ExactConcordiumScheme } from '@x402/concordium/exact/server'
+import { x402HTTPResourceServer, x402ResourceServer } from '@x402/core/server'
+
+const server = new x402ResourceServer(facilitator).register(TESTNET, new ExactConcordiumScheme())
+const http = new x402HTTPResourceServer(server, {
+  'POST /v1/credits': {
+    accepts: [
+      { scheme: 'exact', network: TESTNET, payTo, price: { amount: '500000', asset: 'CCD' } },
+    ],
+    description: '100 more credits',
+  },
+})
+```
+
+Settle the payment before granting credits, so credits are only ever given for a payment that is final on chain. Record the settled transaction hash against the account, so each payment counts once.
+
+`TESTNET` is `ccd:4221332d34e1694168c2a0c0b3fd0f27`. The facilitator can be OneHuman's or your own.

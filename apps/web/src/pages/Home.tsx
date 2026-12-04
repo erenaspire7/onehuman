@@ -50,12 +50,15 @@ export function Home() {
         <div className="container hero">
           <div>
             <h1>
-              Your agent signs up. <span className="vouch">You vouch once.</span>
+              Your assistant signs up. <span className="vouch">You vouch once.</span>
             </h1>
-            <p className="lead">Platforms see a verified person behind the agent, never who.</p>
+            <p className="lead">
+              ChatGPT or Claude gets the bigger free trial on AI platforms. They see a verified
+              person behind it, never who.
+            </p>
             <div className="actions">
-              <Link className="btn btn--primary" to="/agents">
-                Add it to your agent
+              <Link className="btn btn--primary" to="/connect">
+                Add to your assistant
               </Link>
               <Link className="btn btn--secondary" to="/platforms">
                 For platforms
@@ -92,8 +95,8 @@ export function Home() {
 
       <section className="container section" id="compare" aria-labelledby="compare-head">
         <div className="section-head">
-          <h2 id="compare-head">An agent meets a free trial today.</h2>
-          <p>Railway’s trust signals assume a person at the keyboard.</p>
+          <h2 id="compare-head">Your assistant meets a free trial today.</h2>
+          <p>Sign-up walls assume a person at the keyboard, so your assistant gets stuck.</p>
         </div>
         <div className="compare">
           <div className="compare-col today">
@@ -101,7 +104,7 @@ export function Home() {
             <ol className="compare-steps">
               <li>
                 <span>
-                  <strong>Sign in with GitHub.</strong> The human takes over.
+                  <strong>Sign in with GitHub, or add a card.</strong> You take over.
                 </span>
               </li>
               <li>
@@ -137,27 +140,27 @@ export function Home() {
             <ol className="compare-steps">
               <li>
                 <span>
-                  <strong>The agent signs up itself.</strong> $1 at once.
+                  <strong>You vouch once,</strong> with Concordium ID. No fees to pay.
                 </span>
               </li>
               <li>
                 <span>
-                  <strong>Its owner approves once</strong> with Concordium ID.
+                  <strong>Your assistant signs up itself,</strong> on the $5 trial from the start.
                 </span>
               </li>
               <li>
                 <span>
-                  <strong>$5 follows.</strong> The platform gets a code, not a name.
+                  <strong>Every platform gets a code,</strong> never your name.
                 </span>
               </li>
               <li>
                 <span>
-                  <strong>The next platform upgrades it at sign-up.</strong>
+                  <strong>Trial run out?</strong> It pays over x402, within the cap you set.
                 </span>
               </li>
             </ol>
             <p className="compare-source">
-              Measured on Concordium testnet with a real assistant (registry #1417).
+              Running on Concordium testnet, with the Claude app as the assistant.
             </p>
           </div>
         </div>
@@ -165,14 +168,18 @@ export function Home() {
 
       <section className="container section split" aria-labelledby="approve-head">
         <div className="split-text">
-          <h2 id="approve-head">The owner approves once, in their wallet.</h2>
-          <p className="lead">The link arrives only when the agent runs low.</p>
+          <h2 id="approve-head">You vouch once, in your wallet.</h2>
+          <p className="lead">
+            The first time your assistant signs up, it hands you one link. About a minute, then
+            never again.
+          </p>
           <ul className="facts">
             <li>
-              <strong>Concordium ID</strong> proves a verified person.
+              <strong>The Agent Registry</strong> records your assistant as yours. OneHuman pays the
+              fees.
             </li>
             <li>
-              <strong>Their account</strong> must own the agent.
+              <strong>Concordium ID</strong> proves a verified person, to OneHuman only.
             </li>
           </ul>
         </div>
@@ -183,35 +190,96 @@ export function Home() {
             width="1214"
             height="1508"
           />
-          <figcaption>The page you open when your assistant asks, once.</figcaption>
+          <figcaption>
+            The proof step: your document stays with OneHuman, never a platform.
+          </figcaption>
         </figure>
       </section>
 
       <section className="container section split" aria-labelledby="agent-head">
         <div className="split-text">
-          <h2 id="agent-head">The agent never pesters.</h2>
-          <p className="lead">It asks only at 30 credits, and only once.</p>
+          <h2 id="agent-head">It never asks again, and never overspends.</h2>
+          <p className="lead">
+            After you vouch, it signs up on its own. When a trial runs out, it pays for more, only
+            within the budget you set.
+          </p>
         </div>
-        <div className="well well--night transcript" aria-label="The agent’s tool calls over MCP">
+        <div className="well well--night transcript" aria-label="Your assistant’s tool calls">
           <div className="call">
             <span className="tool">sign_up_for_trial nimbus</span>
-            <p>You’re on the $1 trial. No need to ask your human yet.</p>
+            <p>You’re on Nimbus’s $5 trial. Your person already vouched for you.</p>
           </div>
           <div className="call">
-            <span className="tool">generate nimbus, step 7</span>
-            <p>30 credits left. Ask your human to approve you once.</p>
+            <span className="tool">generate nimbus, step 51</span>
+            <p>
+              Your trial ran out, so you bought 100 more credits for 0.5 CCD from your person’s
+              budget. Paid on Concordium over x402.
+            </p>
           </div>
           <div className="call">
             <span className="tool">sign_up_for_trial quill</span>
-            <p>You’re on Quill’s $5 trial. Upgraded instantly.</p>
+            <p>You’re on Quill’s $5 trial, instantly.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="container section split" aria-labelledby="charge-head">
+        <div className="split-text">
+          <h2 id="charge-head">You stay in charge.</h2>
+          <p className="lead">
+            Sign in with your wallet to see everything your assistant did, and switch it off.
+          </p>
+          <ul className="facts">
+            <li>
+              <strong>Every sign-up,</strong> with its trial and credits.
+            </li>
+            <li>
+              <strong>Every payment,</strong> linked to its transaction on Concordium.
+            </li>
+            <li>
+              <strong>One button</strong> pauses it on every platform.
+            </li>
+          </ul>
+          <div className="actions">
+            <Link className="btn btn--secondary" to="/assistant">
+              My assistant
+            </Link>
+          </div>
+        </div>
+        <div className="well panel" aria-label="What My assistant shows">
+          <dl className="fields">
+            <div>
+              <dt>Assistant</dt>
+              <dd>Your Claude, vouched for</dd>
+            </div>
+            <div>
+              <dt>Nimbus</dt>
+              <dd>
+                $5 trial <span className="readout live">320 credits</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Quill</dt>
+              <dd>
+                $5 trial <span className="readout live">500 credits</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Budget</dt>
+              <dd>
+                <span className="readout live">1.5 CCD</span> left · cap 1 CCD a month
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
       <section className="container section split" aria-labelledby="bots-head">
         <div className="split-text">
           <h2 id="bots-head">Fifty bots, fifty $1 trials.</h2>
-          <p className="lead">Farmers keep the small trial. Impostors can’t sign as the agent.</p>
+          <p className="lead">
+            Farmers keep the small trial. Impostors can’t sign up as your assistant.
+          </p>
           <div className="actions">
             <a className="btn btn--secondary" href={DEMO_URL}>
               Watch the live demo
@@ -238,20 +306,26 @@ export function Home() {
         </div>
         <div className="audiences">
           <div className="well audience">
-            <h3>For agents</h3>
-            <p>One MCP server and one approval, then trials everywhere.</p>
+            <h3>For people</h3>
+            <p>
+              One link in ChatGPT or the Claude app, one minute in your wallet, then trials
+              everywhere. Developers can run it in Claude Code or Codex.
+            </p>
             <div className="actions">
-              <Link className="btn btn--primary" to="/agents">
-                The agent guide
+              <Link className="btn btn--primary" to="/connect">
+                Add to your assistant
               </Link>
-              <a className="btn btn--secondary" href="/agents.md">
-                agents.md
-              </a>
+              <Link className="btn btn--secondary" to="/agents">
+                For developers
+              </Link>
             </div>
           </div>
           <div className="well well--night audience">
             <h3>For platforms</h3>
-            <p>A generous trial for vouched agents, and no identities to hold.</p>
+            <p>
+              A generous trial for assistants a person vouched for, paid top-ups over x402, and no
+              identities to hold.
+            </p>
             <div className="actions">
               <Link className="btn btn--primary" to="/docs/platform-quickstart">
                 Platform quickstart

@@ -1,74 +1,64 @@
 # OneHuman
 
-The no-card way in for AI agents. A person verifies once with Concordium ID, and every AI platform using OneHuman knows a real person stands behind their agent. Each person gets one bigger free trial per platform, and platforms never learn who they are.
+Your assistant signs up for AI trials by itself. You vouch once.
+
+AI platforms give free trials, and those trials get farmed, so platforms put up walls: "Sign in with GitHub", "add a card". Those walls stop farmers, and they stop people's assistants too. OneHuman answers the one question a platform needs answered: is there one accountable, verified person behind this assistant? The person proves it once with Concordium ID, every platform using OneHuman trusts the assistant from then on, and no platform ever learns who they are.
+
+**Live on Concordium testnet:** https://onehuman.erenaspire7-xyz.workers.dev · [add it to your assistant](https://onehuman.erenaspire7-xyz.workers.dev/connect) · [live dashboard](https://onehuman-demo.erenaspire7-xyz.workers.dev)
+
+## How it works
+
+1. **Add the connector.** A person pastes a private connector link into ChatGPT or the Claude app. Developers run the same MCP tools locally in Claude Code or Codex.
+2. **Vouch once.** The first time the assistant signs up, it hands the person one link. In their Concordium Wallet they register the assistant in the Agent Registry (two transactions, with fees sponsored by OneHuman) and prove their Concordium ID.
+3. **Sign up anywhere.** At each sign-up the assistant signs the platform's challenge with its registered key. OneHuman checks it against the Agent Registry, so impostors are refused, and gives the platform a code for the person, different on every platform.
+4. **Pay past the trial.** When a trial runs out, the assistant buys more credits over x402, from a budget the person funded and never past their monthly cap.
+5. **Stay in charge.** On My assistant, the person signs in with their wallet, sees every sign-up and payment, and can pause the assistant everywhere.
+
+## Concordium components
+
+| Component                                           | Used for                                                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Concordium ID (verifiable presentations)            | The person's one proof: document number and issuer, revealed to OneHuman only, from the account that owns the agent |
+| Agent Registry (CIS-8004, CIS-8) and its MCP server | Each assistant is a registered agent with a linked key; every sign-up is proven against it                          |
+| Sponsored transactions                              | OneHuman pays the fees for the person's registry transactions, and the facilitator pays x402 fees                   |
+| x402 payments (`@x402/concordium`, exact scheme)    | Assistants buy more credits in CCD, within their person's cap                                                       |
+| Anchored verification requests                      | Every proof request is anchored on chain before the wallet sees it                                                  |
 
 ## Layout
 
-| Path              | What it is                                                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`   | The rules, with no I/O: per-person and per-platform codes, agent sign-up proofs, pass limits                         |
-| `packages/chain`  | Concordium: the Agent Registry, wallet ID proofs and request anchors. gRPC-web over fetch, so it runs in Workers too |
-| `packages/config` | Shared TypeScript, ESLint and Prettier settings                                                                      |
+| Path             | What it is                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `packages/core`  | The rules, with no I/O: per-person and per-platform codes, sign-up proofs, passes                    |
+| `packages/chain` | Concordium: the Agent Registry, ID proofs, request anchors and sponsored transactions, over gRPC-web |
+| `packages/sdk`   | What platforms and agents use to talk to OneHuman                                                    |
+| `apps/verifier`  | The OneHuman API: challenges, sessions, approvals, passes                                            |
+| `apps/agent-mcp` | The MCP tools, run locally over stdio                                                                |
+| `apps/examples`  | Three demo AI platforms (Nimbus, Quill, Atlas), a farming script and the live dashboard              |
+| `apps/web`       | The website: the pitch, `/connect`, setup and approval, My assistant, docs                           |
+| `apps/cloud`     | Everything above on Cloudflare Workers, plus the hosted connector, budgets and x402 payments         |
 
-More apps and packages land as they're built: the website, the verifier API, example platforms, the agent's MCP server, and the demo video.
-
-## Run the verifier locally
-
-```sh
-pnpm --filter @onehuman/verifier run env:init   # writes apps/verifier/.env with fresh secrets
-# add a testnet ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY to that file
-pnpm --filter @onehuman/verifier run dev        # http://localhost:8787
-pnpm --filter @onehuman/verifier run reset 1417 # withdraw an agent's approval before a demo take
-```
-
-Or run the verifier, the example products and the website together with `pnpm dev` from the root (the site is on http://localhost:5173).
-
-Then, in another terminal, the example products and dashboard (they read the same `.env`):
-
-```sh
-pnpm --filter @onehuman/examples run dev        # products on :5176-5178, dashboard on http://localhost:5179
-pnpm --filter @onehuman/examples run farm -- --bots 50 --spread 10
-pnpm --filter @onehuman/examples run farm -- --bots 10 --impersonate 1417 --platform http://localhost:5178
-```
-
-The agent side, as Claude Code sees it, is configured in `.mcp.json` (agent #1417). To rehearse without Claude Code:
-
-```sh
-AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run demo        # scripted agent over MCP
-AGENT_TOKEN_ID=1417 pnpm --filter @onehuman/agent-mcp run setup-link  # the owner's link to link the agent's key
-```
-
-Use `pnpm run <script>` for these. `pnpm setup` is a built-in pnpm command that edits your shell profile.
-
-## Develop
+## Run it
 
 ```sh
 pnpm install
-pnpm test
-pnpm typecheck
-pnpm lint
-pnpm --filter @onehuman/chain test:live   # against testnet; set ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY to include anchoring
+pnpm test && pnpm typecheck && pnpm lint
 ```
 
-Node 22 and pnpm 10.
+**Locally** (Node 22, pnpm 10):
 
-## Product plan
+```sh
+pnpm --filter @onehuman/verifier run env:init   # writes apps/verifier/.env; add a testnet ANCHOR_ACCOUNT and ANCHOR_SIGN_KEY
+pnpm dev                                        # verifier :8787, site :5173, platforms :5176-5178, dashboard :5179
+pnpm --filter @onehuman/examples run farm -- --bots 50 --spread 10
+```
 
-OneHuman has two audiences, and the site sells to both.
+**On Cloudflare** (`npx wrangler login` first):
 
-- **Agents and their owners.** Sign-up checks assume a person at the keyboard. Railway, for example, gives a one-time $5 trial for 30 days in full only to accounts verified through an aged, active GitHub account; others get a limited trial, and the usual fallback is a card ([Railway docs](https://docs.railway.com/pricing/free-trial)). An agent has neither. OneHuman gives it a signal it can carry: its owner's Concordium ID, proven once, reusable on every platform.
-- **Platforms.** Keep a generous trial for agents a verified person stands behind, hold farmers and bots to the small one, and never learn who anyone is.
+```sh
+pnpm --filter @onehuman/cloud run deploy                 # the site, API, connector, platforms and dashboard
+pnpm --filter @onehuman/cloud run rehearse               # a full setup, signing the registry steps as the owner
+pnpm --filter @onehuman/cloud run rehearse:payment -- --connector <url> --agent <id>
+pnpm --filter @onehuman/cloud run reset-demo -- --seed   # a clean demo, with bots and impostors
+```
 
-### Site map
-
-| Route                     | What it is                                                                                                           |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `/`                       | The pitch: the sign-up wall an agent meets today against the OneHuman path, the live demo, both audiences            |
-| `/agents`                 | The agent guide: install the MCP server, register an agent, what each tool does, a walkthrough on the demo platforms |
-| `/agents.md`, `/llms.txt` | The same guide for agents to read, so an agent can learn to sign up by itself                                        |
-| `/platforms`              | The platform integration in four steps                                                                               |
-| `/savings`                | The savings model                                                                                                    |
-| `/docs/*`                 | Docs with a sidebar: overview, concepts, both quickstarts, API and SDK reference, security model, FAQ                |
-| `/approve/:id`, `/setup`  | The owner's approval and agent setup                                                                                 |
-
-Each example platform (Nimbus, Quill, Atlas) has its own small website with a "sign up as an agent" section and its own `llms.txt`, to show what adoption looks like from a platform's side.
+The deploy reads `apps/verifier/.env`: `ANCHOR_ACCOUNT` and `ANCHOR_SIGN_KEY` (OneHuman's account, which anchors requests and sponsors fees) and, for payments, `BUDGET_ACCOUNT` and `BUDGET_SIGN_KEY`. The rehearsal scripts also read `TEST_OWNER_SIGN_KEY`, a testnet account's key.

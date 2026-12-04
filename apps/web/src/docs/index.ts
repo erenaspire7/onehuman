@@ -24,6 +24,18 @@ export const DOCS: DocPage[] = [
     load: () => import('./agent-quickstart.mdx'),
   },
   {
+    slug: 'assistant',
+    title: 'Your assistant',
+    section: 'Guides',
+    load: () => import('./assistant.mdx'),
+  },
+  {
+    slug: 'payments',
+    title: 'Payments over x402',
+    section: 'Guides',
+    load: () => import('./payments.mdx'),
+  },
+  {
     slug: 'platform-quickstart',
     title: 'Platform quickstart',
     section: 'Guides',
