@@ -88,7 +88,7 @@ export function createProduct({
   onehuman: OneHumanClient
   now?: () => number
   /** The product's real work, such as a model call. Without it, answers are placeholders. */
-  answer?: (prompt: string) => Promise<string>
+  answer?: (prompt: string, agent: boolean) => Promise<string>
 }) {
   const accounts = new Map<string, Account>()
   /** OneHuman's code for each person who already has a big trial here, and their account. */
@@ -225,7 +225,11 @@ export function createProduct({
       let output: string
       try {
         output = answer
-          ? await answer(prompt)
+          ? await answer(
+              prompt,
+              // A proven agent: it claimed an agent at sign-up and wasn't refused.
+              account.agentTokenId !== null && account.verification.status !== 'refused',
+            )
           : `${name} says: here is a pretend answer to "${prompt.slice(0, 120)}".`
       } catch {
         account.spent -= TRIALS.costPerCall

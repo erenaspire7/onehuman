@@ -185,9 +185,39 @@ export class World extends DurableObject<Env> {
     return { route }
   }
 
+  /**
+   * Wipes the demo for a clean take: platforms, sessions, passes and AI usage. Connector links are
+   * kept (so an assistant needn't be re-added) but lose their trial accounts and budgets, unless
+   * ?connections=clear removes them too.
+   */
+  private async reset(request: Request): Promise<Response> {
+    const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
+    const digest = async (s: string) =>
+      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
+    const [a, b] = await Promise.all([digest(token), digest(this.env.ADMIN_KEY)])
+    if (!token || !a.every((byte, i) => byte === b[i]))
+      return Response.json({ error: 'unauthorized' }, { status: 401 })
+    const storage = this.ctx.storage
+    const keep = new URL(request.url).searchParams.get('connections') !== 'clear'
+    const connections = keep ? ((await storage.get<Connection[]>('connections')) ?? []) : []
+    await storage.deleteAll()
+    if (keep) {
+      for (const c of connections) {
+        c.accounts = {}
+        delete c.budget
+        delete c.paused
+      }
+      await storage.put('connections', connections)
+    }
+    this.ready = this.build()
+    await this.ready
+    return Response.json({ reset: true, connectionsKept: connections.length })
+  }
+
   override async fetch(request: Request): Promise<Response> {
-    const { route } = await this.ready
     const url = new URL(request.url)
+    if (url.pathname === '/v1/admin/reset' && request.method === 'POST') return this.reset(request)
+    const { route } = await this.ready
     const app = route(url.origin, url.pathname)
     if (!app) return new Response('Not found', { status: 404 })
     let response: Response

@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "deploy": "tsx scripts/deploy.ts",
     "rehearse": "tsx --env-file=../verifier/.env scripts/rehearse-setup.ts",
-    "rehearse:payment": "tsx --env-file=../verifier/.env scripts/rehearse-payment.ts"
+    "rehearse:payment": "tsx --env-file=../verifier/.env scripts/rehearse-payment.ts",
+    "reset-demo": "tsx scripts/reset-demo.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261106.1",
