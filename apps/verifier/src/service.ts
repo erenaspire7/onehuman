@@ -280,6 +280,27 @@ export function createVerifier(deps: VerifierDeps) {
       const session = await load(id)
       // Platforms can only see their own sessions; don't reveal that others exist.
       if (session.platformId !== platformId) throw new VerifierError('session_not_found')
+      // The owner may have vouched since this session opened (at setup, or on another platform):
+      // a waiting session then resolves through the pass, with no approval needed.
+      if (session.status === 'pending') {
+        const pass = await store.getPass(session.agentTokenId)
+        if (pass?.ownerAccount === session.ownerAccount) {
+          const at = now()
+          const decision = usePass(
+            pass,
+            { ownerAccount: session.ownerAccount, platformId, now: at },
+            policy,
+          )
+          if (decision.ok) {
+            await store.putPass(decision.pass)
+            session.status = 'verified'
+            session.verifiedBy = 'pass'
+            session.identifier = await deps.codes.platformIdentifier(platformId, pass.personCode)
+            session.request = null
+            await store.putSession(session)
+          }
+        }
+      }
       return sessionView(session)
     },
 

@@ -300,3 +300,16 @@ describe('the owner view', () => {
     expect((await t.verifier.ownerView('995', OWNER)).vouched).toBe(false)
   })
 })
+
+describe('a session opened before the owner vouched', () => {
+  it('resolves through the pass the next time the platform checks it', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    const early = await t.signUp('quill', '995')
+    expect(early.status).toBe('pending')
+    await t.approve((await t.verifier.openSetupSession('995'))!.id)
+    const later = await t.verifier.getSession('quill', early.id)
+    expect(later).toMatchObject({ status: 'verified', verifiedBy: 'pass', approvalUrl: null })
+    expect(later.identifier).toMatch(/^[0-9a-f]{64}$/)
+  })
+})
