@@ -354,6 +354,27 @@ export function createVerifier(deps: VerifierDeps) {
       return approvalView(session)
     },
 
+    /**
+     * What an agent's owner sees about it: whether they vouched, and where it signed up. Platform
+     * codes stay out of it; the owner needs to know where, not the codes.
+     */
+    async ownerView(agentTokenId: string, ownerAccount: string) {
+      const pass = await store.getPass(agentTokenId)
+      const sessions = (await store.sessionsForAgent(agentTokenId))
+        .filter((s) => s.ownerAccount === ownerAccount && s.platformId !== SETUP)
+        .sort((a, b) => b.createdAt - a.createdAt)
+      return {
+        vouched: pass?.ownerAccount === ownerAccount,
+        vouchedAt: pass?.ownerAccount === ownerAccount ? pass.approvedAt : null,
+        signUps: sessions.map((s) => ({
+          platform: platformOf(s.platformId),
+          status: s.status,
+          verifiedBy: s.verifiedBy,
+          at: s.createdAt,
+        })),
+      }
+    },
+
     /** Whether the agent's current owner has vouched for it (it holds a pass). */
     async hasPass(agentTokenId: string, ownerAccount: string): Promise<boolean> {
       return (await store.getPass(agentTokenId))?.ownerAccount === ownerAccount

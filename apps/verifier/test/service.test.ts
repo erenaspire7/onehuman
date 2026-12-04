@@ -276,3 +276,27 @@ describe('vouching at setup', () => {
     })
   })
 })
+
+describe('the owner view', () => {
+  it('shows whether the owner vouched and where the agent signed up, without codes', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    const opened = await t.verifier.openSetupSession('995')
+    await t.approve(opened!.id)
+    await t.signUp('nimbus', '995')
+    await t.signUp('quill', '995')
+    const view = await t.verifier.ownerView('995', OWNER)
+    expect(view.vouched).toBe(true)
+    expect(view.signUps.map((s) => s.platform.id).sort()).toEqual(['nimbus', 'quill'])
+    expect(view.signUps.every((s) => s.verifiedBy === 'pass')).toBe(true)
+    expect(JSON.stringify(view)).not.toMatch(/[0-9a-f]{64}/)
+  })
+
+  it('shows nothing vouched once the pass is revoked', async () => {
+    const t = await setup()
+    await t.registerAgent('995')
+    await t.approve((await t.verifier.openSetupSession('995'))!.id)
+    await t.verifier.revokePass('995')
+    expect((await t.verifier.ownerView('995', OWNER)).vouched).toBe(false)
+  })
+})

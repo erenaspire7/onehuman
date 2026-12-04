@@ -14,6 +14,7 @@ import { createOneHumanClient } from '@onehuman/sdk'
 import dashboardPage from '../../examples/public/dashboard.html'
 import { createAnswerer, type Usage } from './ai.ts'
 import { createConnector, type Connection } from './connector.ts'
+import { createOwnerApp } from './owner.ts'
 import { demoPlatforms, type Env } from './env.ts'
 
 type App = { fetch: (request: Request) => Response | Promise<Response> }
@@ -109,8 +110,19 @@ export class World extends DurableObject<Env> {
       sponsor: built.chain.sponsor,
     })
 
+    const owner = createOwnerApp({
+      registry: built.chain.registry,
+      grpc: built.chain.grpc,
+      verifier: built.verifier,
+      connections,
+      webOrigin: web,
+      platforms: Object.fromEntries(platforms.map((p) => [p.name, p.origin])),
+      fetch: localFetch,
+    })
+
     function route(origin: string, path: string): App | null {
       if (origin === web) {
+        if (path.startsWith('/v1/owner/')) return owner
         return path === '/mcp' || path.startsWith('/mcp/') || path.startsWith('/v1/connect')
           ? connector
           : verifier
@@ -142,10 +154,20 @@ export class World extends DurableObject<Env> {
     const url = new URL(request.url)
     const app = route(url.origin, url.pathname)
     if (!app) return new Response('Not found', { status: 404 })
+    let response: Response
     try {
-      return await app.fetch(request)
+      response = await app.fetch(request)
     } finally {
       await this.save()
     }
+    // A streamed response (an MCP tool call answering over SSE) can still be changing state after
+    // it starts, so save again once the stream has finished.
+    if (!response.body) return response
+    const { readable, writable } = new TransformStream()
+    void response.body
+      .pipeTo(writable)
+      .catch(() => {})
+      .finally(() => this.save())
+    return new Response(readable, response)
   }
 }

@@ -50,6 +50,7 @@ export const FOOTER: { title: string; links: FooterLink[] }[] = [
     title: 'For agents',
     links: [
       { label: 'Add to ChatGPT or Claude', to: '/connect' },
+      { label: 'My assistant', to: '/assistant' },
       { label: 'Agent guide', to: '/agents' },
       { label: 'agents.md', to: '/agents.md', external: true },
       { label: 'llms.txt', to: '/llms.txt', external: true },

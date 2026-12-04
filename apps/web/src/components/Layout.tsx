@@ -56,6 +56,7 @@ export function Layout() {
           </Link>
           <div className="nav-links">
             <NavLink to="/connect">Add to your assistant</NavLink>
+            <NavLink to="/assistant">My assistant</NavLink>
             <NavLink to="/agents" className="optional">
               For agents
             </NavLink>

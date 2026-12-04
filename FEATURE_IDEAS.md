@@ -1,7 +1,7 @@
 # Feature ideas
 
 What would make OneHuman better to use, from running it end to end in the Claude app on 23 November 2026.
-Nothing here is decided yet. The plan is in [NEXT_STEPS.md](NEXT_STEPS.md).
+Status on 4 December: 1 and 2 are built and live. 3 is next. The plan is in [NEXT_STEPS.md](NEXT_STEPS.md).
 
 ## What felt rough
 

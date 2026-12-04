@@ -146,3 +146,20 @@ export async function sendSponsored(
     throw new WalletError('failed', 'The Agent Registry rejected the transaction.')
   }
 }
+
+/** Signs OneHuman's sign-in message with the selected account, for the My assistant page. */
+export async function signInMessage(
+  message: (account: string) => Promise<string>,
+): Promise<{ account: string; message: string; signature: unknown }> {
+  const provider = await wallet()
+  const accounts = await provider.requestAccounts()
+  const account = (await provider.getMostRecentlySelectedAccount()) ?? accounts[0]
+  if (!account) throw new WalletError('failed', 'Select an account in your wallet and try again.')
+  const text = await message(account)
+  try {
+    return { account, message: text, signature: await provider.signMessage(account, text) }
+  } catch (error) {
+    if (declined(error)) throw new WalletError('declined', 'You declined in the wallet.')
+    throw new WalletError('failed', String((error as Error)?.message ?? error))
+  }
+}

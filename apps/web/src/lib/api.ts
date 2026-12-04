@@ -43,12 +43,15 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${ONEHUMAN_URL}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -102,6 +105,41 @@ export const api = {
     call<Approval>('POST', `/v1/approvals/${encodeURIComponent(id)}/presentation`, {
       presentation,
     }),
+}
+
+export interface Assistant {
+  agentTokenId: string
+  hosted: boolean
+  paused: boolean
+  setupUrl: string | null
+  vouched: boolean
+  vouchedAt: number | null
+  trials: { platform: string; trial: 'small' | 'big' | null; credits: number | null }[]
+  signUps: {
+    platform: { id: string; name: string; origin: string }
+    status: 'pending' | 'verified' | 'expired'
+    verifiedBy: 'approval' | 'pass' | null
+    at: number
+  }[]
+}
+
+/** The My assistant page: sign in with the wallet, then see and pause assistants. */
+export const owner = {
+  challenge: (account: string) =>
+    call<{ message: string }>('POST', '/v1/owner/challenge', { account }),
+  session: (message: string, signature: unknown) =>
+    call<{ token: string; account: string }>('POST', '/v1/owner/session', { message, signature }),
+  assistants: (token: string) =>
+    call<{ account: string; assistants: Assistant[] }>(
+      'GET',
+      '/v1/owner/assistants',
+      undefined,
+      token,
+    ),
+  pause: (token: string, id: string) =>
+    call<{ paused: boolean }>('POST', `/v1/owner/assistants/${id}/pause`, {}, token),
+  resume: (token: string, id: string) =>
+    call<{ paused: boolean }>('POST', `/v1/owner/assistants/${id}/resume`, {}, token),
 }
 
 export const shortAccount = (account: string) => `${account.slice(0, 6)}…${account.slice(-4)}`

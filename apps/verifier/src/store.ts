@@ -27,6 +27,8 @@ export interface Store {
   takeChallenge(challenge: string): Promise<SignupChallenge | null>
   getSession(id: string): Promise<Session | null>
   putSession(session: Session): Promise<void>
+  /** Every session one agent opened, for its owner's view. */
+  sessionsForAgent(agentTokenId: string): Promise<Session[]>
   getPass(agentTokenId: string): Promise<Pass | null>
   putPass(pass: Pass): Promise<void>
   deletePass(agentTokenId: string): Promise<boolean>
@@ -54,6 +56,11 @@ export function createMemoryStore(): Store & {
     },
     async putSession(s) {
       sessions.set(s.id, structuredClone(s))
+    },
+    async sessionsForAgent(agentTokenId) {
+      return [...sessions.values()]
+        .filter((s) => s.agentTokenId === agentTokenId)
+        .map((s) => structuredClone(s))
     },
     async getPass(id) {
       const p = passes.get(id)

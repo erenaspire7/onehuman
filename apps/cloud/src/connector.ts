@@ -29,6 +29,8 @@ export interface Connection {
   accounts: Record<string, string>
   /** Sponsored transactions handed out, capped so a setup link can't drain the sponsor. */
   sponsored?: number
+  /** Paused by its owner on the My assistant page: it signs up nowhere until resumed. */
+  paused?: boolean
   createdAt: number
 }
 
@@ -112,7 +114,15 @@ export function createConnector(deps: ConnectorDeps) {
     }
   }
 
+  const pausedReply = () =>
+    'The person you are helping has paused you in OneHuman, so you cannot sign up for trials. ' +
+    `They can resume you at ${deps.webOrigin}/assistant.`
+
   async function trialsFor(c: Connection): Promise<Trials> {
+    if (c.paused) {
+      const paused = async () => pausedReply()
+      return { listPlatforms: paused, signUp: paused, checkTrial: paused, generate: paused }
+    }
     const agentTokenId = await resolveAgent(c)
     if (!agentTokenId) return notYet(c)
     return createTrials({
