@@ -99,6 +99,15 @@ importers:
       '@onehuman/verifier':
         specifier: workspace:*
         version: link:../verifier
+      '@x402/concordium':
+        specifier: 2.31.0
+        version: 2.31.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@x402/core':
+        specifier: 2.31.0
+        version: 2.31.0
+      '@x402/fetch':
+        specifier: 2.31.0
+        version: 2.31.0
       hono:
         specifier: ^4.13.20
         version: 4.13.20
@@ -1352,6 +1361,15 @@ packages:
 
   '@vitest/spy@5.1.1':
     resolution: {integrity: sha512-6K8C6alQG1/Yc8/ZI22iJS7JEsxPdVzqtqDq+/xM4Z0mGVykemMVjLhqMy/q6/IHYG3kKD8hKSwRen/ZdyI9vQ==}
+
+  '@x402/concordium@2.31.0':
+    resolution: {integrity: sha512-ONs2a3CWuG0rNohAMoO+UwOCM0fxtGKS35SRYbNVuen3A49dUWAM88wIWk2i2H7R1Nuhr5IrGNXYik4xrtzUhA==}
+
+  '@x402/core@2.31.0':
+    resolution: {integrity: sha512-7ToCOwHfftfFEERW5Mp6Fc5U1+JrtCLTkbQnEVsBl13IutltP9lWIBYi/J+zy8vQWaLUmACq8A2qywzdt/RRIQ==}
+
+  '@x402/fetch@2.31.0':
+    resolution: {integrity: sha512-Td+Nxhy0TIwKMZ4G7q+lv+oD5SsRI1T0peGE34lSZaaZwXvqQbeR/TQDzex6tQpljq12+D7Mjwp1wX0Maa2Zeg==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -3577,6 +3595,22 @@ snapshots:
       vite: 8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(tsx@4.23.15)
 
   '@vitest/spy@5.1.1': {}
+
+  '@x402/concordium@2.31.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)':
+    dependencies:
+      '@concordium/web-sdk': 12.0.2(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@x402/core': 2.31.0
+    transitivePeerDependencies:
+      - '@protobuf-ts/runtime-rpc'
+      - cbor2
+
+  '@x402/core@2.31.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@x402/fetch@2.31.0':
+    dependencies:
+      '@x402/core': 2.31.0
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:

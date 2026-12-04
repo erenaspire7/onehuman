@@ -115,6 +115,19 @@ export interface Assistant {
   vouched: boolean
   vouchedAt: number | null
   trials: { platform: string; trial: 'small' | 'big' | null; credits: number | null }[]
+  budget: {
+    capMicro: number
+    balanceMicro: number
+    spentThisMonthMicro: number
+    deposits: { at: number; micro: number; transaction: string }[]
+    payments: {
+      at: number
+      platform: string
+      micro: number
+      credits: number
+      transaction: string
+    }[]
+  } | null
   signUps: {
     platform: { id: string; name: string; origin: string }
     status: 'pending' | 'verified' | 'expired'
@@ -130,7 +143,7 @@ export const owner = {
   session: (message: string, signature: unknown) =>
     call<{ token: string; account: string }>('POST', '/v1/owner/session', { message, signature }),
   assistants: (token: string) =>
-    call<{ account: string; assistants: Assistant[] }>(
+    call<{ account: string; assistants: Assistant[]; budgetAccount: string | null }>(
       'GET',
       '/v1/owner/assistants',
       undefined,
@@ -138,6 +151,15 @@ export const owner = {
     ),
   pause: (token: string, id: string) =>
     call<{ paused: boolean }>('POST', `/v1/owner/assistants/${id}/pause`, {}, token),
+  setCap: (token: string, id: string, capCcd: number) =>
+    call<{ capMicro: number }>('POST', `/v1/owner/assistants/${id}/budget`, { capCcd }, token),
+  deposit: (token: string, id: string, transaction: string) =>
+    call<{ balanceMicro: number }>(
+      'POST',
+      `/v1/owner/assistants/${id}/deposit`,
+      { transaction },
+      token,
+    ),
   resume: (token: string, id: string) =>
     call<{ paused: boolean }>('POST', `/v1/owner/assistants/${id}/resume`, {}, token),
 }

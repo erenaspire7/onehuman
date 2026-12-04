@@ -4,11 +4,13 @@
 import {
   AccountAddress,
   type ConcordiumGRPCClient,
+  TransactionHash,
   verifyMessageSignature,
 } from '@concordium/web-sdk'
 import type { RegistryClient } from '@onehuman/chain/registry'
 import { randomHex } from '@onehuman/core'
 import { Hono, type Context } from 'hono'
+import { balanceMicro, current, newBudget } from './budget.ts'
 import type { Connection } from './connector.ts'
 
 export interface OwnerVerifier {
@@ -37,8 +39,16 @@ export interface OwnerDeps {
   /** Platform display name to origin, for reading credits. */
   platforms: Record<string, string>
   fetch: typeof fetch
+  /** OneHuman's budget account, which people deposit into. Absent when payments are off. */
+  budgetAccount?: string
   now?: () => number
 }
+
+const MAX_CAP_MICRO = 1_000_000_000 // 1,000 CCD a month
+const address = (value: unknown) =>
+  value && typeof value === 'object' && 'address' in value
+    ? AccountAddress.toBase58(value as AccountAddress.Type)
+    : String(value)
 
 const ACCOUNT = /^[1-9A-HJ-NP-Za-km-z]{40,60}$/
 const CHALLENGE_TTL = 5 * 60 * 1000
@@ -126,11 +136,23 @@ export function createOwnerApp(deps: OwnerDeps) {
           paused: hosted.some((h) => h.paused),
           setupUrl: hosted[0] ? `${deps.webOrigin}/setup?connect=${hosted[0].setupToken}` : null,
           trials: (await Promise.all(hosted.map(trials))).flat(),
+          budget: hosted[0]
+            ? (() => {
+                const b = current((hosted[0].budget ??= newBudget()), now())
+                return {
+                  capMicro: b.capMicro,
+                  balanceMicro: balanceMicro(b),
+                  spentThisMonthMicro: b.spentThisMonthMicro,
+                  deposits: b.deposits.slice(-10).reverse(),
+                  payments: b.payments.slice(-10).reverse(),
+                }
+              })()
+            : null,
           ...(await deps.verifier.ownerView(id, account)),
         }
       }),
     )
-    return c.json({ account, assistants })
+    return c.json({ account, assistants, budgetAccount: deps.budgetAccount ?? null })
   })
 
   const mustOwn = async (c: Context) => {
@@ -150,6 +172,65 @@ export function createOwnerApp(deps: OwnerDeps) {
     await deps.verifier.revokePass(owned.id)
     for (const h of connectionsOf(owned.account, owned.id)) h.paused = true
     return c.json({ paused: true })
+  })
+
+  // The monthly cap on what the assistant may spend on more credits.
+  app.post('/v1/owner/assistants/:id/budget', async (c) => {
+    const owned = await mustOwn(c)
+    if ('error' in owned) return owned.error
+    const { capCcd } = (await c.req.json().catch(() => ({}))) as { capCcd?: unknown }
+    const capMicro = Math.round(Number(capCcd) * 1_000_000)
+    if (!Number.isFinite(capMicro) || capMicro < 0 || capMicro > MAX_CAP_MICRO)
+      return c.json({ error: 'bad_request', message: 'The cap must be 0 to 1,000 CCD.' }, 400)
+    const hosted = connectionsOf(owned.account, owned.id)
+    if (hosted.length === 0) return c.json({ error: 'not_hosted' }, 409)
+    for (const h of hosted) (h.budget ??= newBudget()).capMicro = capMicro
+    return c.json({ capMicro })
+  })
+
+  // A deposit: a finalized CCD transfer from the person's account to the budget account. Each
+  // transaction counts once.
+  app.post('/v1/owner/assistants/:id/deposit', async (c) => {
+    const owned = await mustOwn(c)
+    if ('error' in owned) return owned.error
+    const hosted = connectionsOf(owned.account, owned.id)[0]
+    if (!hosted || !deps.budgetAccount) return c.json({ error: 'not_available' }, 409)
+    const { transaction } = (await c.req.json().catch(() => ({}))) as { transaction?: string }
+    if (!transaction || !/^[0-9a-f]{64}$/.test(transaction))
+      return c.json({ error: 'bad_request', message: 'Bad transaction hash.' }, 400)
+    const used = [...deps.connections.values()].some((x) =>
+      x.budget?.deposits.some((d) => d.transaction === transaction),
+    )
+    if (used) return c.json({ error: 'used', message: 'That deposit is already counted.' }, 409)
+    const status = (await deps.grpc
+      .waitForTransactionFinalization(TransactionHash.fromHexString(transaction), 60_000)
+      .catch(() => null)) as {
+      summary?: {
+        type?: string
+        sender?: unknown
+        transactionType?: string
+        transfer?: { to?: unknown; amount?: unknown }
+      }
+    } | null
+    const s = status?.summary
+    const ok =
+      s?.type === 'accountTransaction' &&
+      (s.transactionType === 'transfer' || s.transactionType === 'transferWithMemo') &&
+      address(s.sender) === owned.account &&
+      address(s.transfer?.to) === deps.budgetAccount
+    if (!ok)
+      return c.json(
+        {
+          error: 'not_a_deposit',
+          message: 'That isn’t a transfer from you to the budget account.',
+        },
+        422,
+      )
+    const micro = Number(s.transfer?.amount)
+    const budget = (hosted.budget ??= newBudget())
+    budget.depositedMicro += micro
+    budget.deposits.push({ at: now(), micro, transaction })
+    return c.json({ depositedMicro: micro, balanceMicro: balanceMicro(budget) })
   })
 
   app.post('/v1/owner/assistants/:id/resume', async (c) => {

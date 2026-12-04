@@ -2,6 +2,7 @@
 import { detectConcordiumProvider, type WalletApi } from '@concordium/browser-wallet-api-helpers'
 import { Buffer } from 'buffer'
 import {
+  AccountAddress,
   AccountTransactionType,
   CcdAmount,
   ConcordiumGRPCClient,
@@ -158,6 +159,20 @@ export async function signInMessage(
   const text = await message(account)
   try {
     return { account, message: text, signature: await provider.signMessage(account, text) }
+  } catch (error) {
+    if (declined(error)) throw new WalletError('declined', 'You declined in the wallet.')
+    throw new WalletError('failed', String((error as Error)?.message ?? error))
+  }
+}
+
+/** Sends CCD from the selected account (a budget deposit) and returns the transaction hash. */
+export async function sendCcd(sender: string, to: string, microCcd: bigint): Promise<string> {
+  const provider = await wallet()
+  try {
+    return await provider.sendTransaction(sender, AccountTransactionType.Transfer, {
+      amount: CcdAmount.fromMicroCcd(microCcd),
+      toAddress: AccountAddress.fromBase58(to),
+    })
   } catch (error) {
     if (declined(error)) throw new WalletError('declined', 'You declined in the wallet.')
     throw new WalletError('failed', String((error as Error)?.message ?? error))

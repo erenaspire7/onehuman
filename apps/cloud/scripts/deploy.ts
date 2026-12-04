@@ -79,6 +79,9 @@ writeFileSync(
     ).join(','),
     ANCHOR_ACCOUNT: verifierEnv.ANCHOR_ACCOUNT ?? '',
     ANCHOR_SIGN_KEY: verifierEnv.ANCHOR_SIGN_KEY ?? '',
+    // OneHuman's budget account for x402 top-ups; payments stay off without it.
+    BUDGET_ACCOUNT: verifierEnv.BUDGET_ACCOUNT ?? '',
+    BUDGET_SIGN_KEY: verifierEnv.BUDGET_SIGN_KEY ?? '',
   }),
   { mode: 0o600 },
 )

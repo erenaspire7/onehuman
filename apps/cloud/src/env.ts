@@ -17,6 +17,9 @@ export interface Env {
   ADMIN_KEY: string
   ANCHOR_ACCOUNT?: string
   ANCHOR_SIGN_KEY?: string
+  /** OneHuman's budget account: holds people's deposits and pays platforms for their assistants. */
+  BUDGET_ACCOUNT?: string
+  BUDGET_SIGN_KEY?: string
 }
 
 export interface DemoPlatform {

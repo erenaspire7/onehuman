@@ -28,6 +28,9 @@
     "@onehuman/examples": "workspace:*",
     "@onehuman/sdk": "workspace:*",
     "@onehuman/verifier": "workspace:*",
+    "@x402/concordium": "2.31.0",
+    "@x402/core": "2.31.0",
+    "@x402/fetch": "2.31.0",
     "hono": "^4.13.20",
     "zod": "^4.6.7"
   }

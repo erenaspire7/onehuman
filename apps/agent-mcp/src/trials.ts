@@ -31,6 +31,11 @@ export interface TrialsConfig {
   setupLink: () => Promise<string | null>
   accounts: SavedAccounts
   fetch?: typeof fetch
+  /**
+   * Buys more credits when a trial runs out, if the person allows it (the hosted connector pays
+   * over x402 from their budget). Returns what happened, for the assistant to pass on.
+   */
+  topUp?: (platform: string, apiKey: string) => Promise<{ ok: boolean; note: string }>
 }
 
 const TRIAL_NAME = { small: '$1 trial', big: '$5 trial' } as const
@@ -166,10 +171,17 @@ export function createTrials(config: TrialsConfig) {
 
     async generate(platform: string, prompt: string): Promise<string> {
       if (!(await apiKeys())[platform]) return notSignedUp(platform)
-      const { status, json } = await call(platform, '/v1/complete', { prompt })
+      let { status, json } = await call(platform, '/v1/complete', { prompt })
+      let bought = ''
+      if (status === 402 && config.topUp) {
+        const apiKey = (await apiKeys())[platform] as string
+        const result = await config.topUp(platform, apiKey)
+        bought = `\n\n${result.note}`
+        if (result.ok) ({ status, json } = await call(platform, '/v1/complete', { prompt }))
+      }
       if (status === 402) {
         const a = await account(platform)
-        return `You are out of credits on ${platform}. ${a ? await describe(platform, a) : ''}`
+        return `You are out of credits on ${platform}. ${a ? await describe(platform, a) : ''}${bought}`
       }
       if (status !== 200)
         throw new Error(`The call to ${platform} failed (${json.error ?? status}).`)
@@ -178,7 +190,7 @@ export function createTrials(config: TrialsConfig) {
       // Only interrupt the work to involve the human when credits actually run low.
       const lowAndWaiting = view.verification.status === 'pending' && view.credits <= LOW_CREDITS
       return (
-        `${view.output}\n\n${footer}` +
+        `${view.output}\n\n${footer}${bought}` +
         (lowAndWaiting ? `\n\n${await describe(platform, view)}` : '')
       )
     },

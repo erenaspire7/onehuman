@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Masthead } from '../components/Layout.tsx'
 import { owner, shortAccount, type Assistant } from '../lib/api.ts'
-import { signInMessage, WalletError, WALLET_INSTALL_URL } from '../lib/wallet.ts'
+import { sendCcd, signInMessage, WalletError, WALLET_INSTALL_URL } from '../lib/wallet.ts'
 
 const SAVED = 'onehuman.owner'
 
@@ -22,16 +22,118 @@ const when = (at: number) =>
   new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const TRIAL = { small: '$1 trial', big: '$5 trial' } as const
+const EXPLORER = 'https://testnet.ccdscan.io/?dcount=1&dentity=transaction&dhash='
+const ccd = (micro: number) =>
+  `${(micro / 1_000_000).toLocaleString('en', { maximumFractionDigits: 6 })} CCD`
+
+/** What the assistant may spend on more credits once a trial runs out, paid over x402. */
+function BudgetPanel({
+  budget,
+  canFund,
+  busy,
+  onCap,
+  onFund,
+}: {
+  budget: NonNullable<Assistant['budget']>
+  canFund: boolean
+  busy: boolean
+  onCap: (ccd: number) => void
+  onFund: (ccd: number) => void
+}) {
+  const [cap, setCap] = useState(String(budget.capMicro / 1_000_000 || 2))
+  const [fund, setFund] = useState('2')
+  return (
+    <section className="budget" aria-label="Spending budget">
+      <h3>Spending budget</h3>
+      <dl className="budget-figures">
+        <div>
+          <dt>Balance</dt>
+          <dd>{ccd(budget.balanceMicro)}</dd>
+        </div>
+        <div>
+          <dt>Monthly cap</dt>
+          <dd>{budget.capMicro ? ccd(budget.capMicro) : 'not set'}</dd>
+        </div>
+        <div>
+          <dt>Spent this month</dt>
+          <dd>{ccd(budget.spentThisMonthMicro)}</dd>
+        </div>
+      </dl>
+      <p className="muted small">
+        When a trial runs out, your assistant buys 100 more credits for 0.5 CCD, paid on Concordium
+        over x402. Never past your cap.
+      </p>
+      <div className="budget-forms">
+        <label>
+          Cap (CCD a month)
+          <input value={cap} onChange={(e) => setCap(e.target.value)} inputMode="decimal" />
+        </label>
+        <button className="btn btn--secondary" disabled={busy} onClick={() => onCap(Number(cap))}>
+          Set cap
+        </button>
+        {canFund && (
+          <>
+            <label>
+              Add (CCD)
+              <input value={fund} onChange={(e) => setFund(e.target.value)} inputMode="decimal" />
+            </label>
+            <button
+              className="btn btn--primary"
+              disabled={busy}
+              onClick={() => onFund(Number(fund))}
+            >
+              Add from wallet
+            </button>
+          </>
+        )}
+      </div>
+      {budget.payments.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>Paid</th>
+              <th>Platform</th>
+              <th>Credits</th>
+              <th>Amount</th>
+              <th>On chain</th>
+            </tr>
+          </thead>
+          <tbody>
+            {budget.payments.map((p) => (
+              <tr key={p.transaction}>
+                <td>{when(p.at)}</td>
+                <td>{p.platform}</td>
+                <td className="num">{p.credits}</td>
+                <td>{ccd(p.micro)}</td>
+                <td>
+                  <a href={EXPLORER + p.transaction} target="_blank" rel="noreferrer">
+                    {p.transaction.slice(0, 10)}…
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
 
 function AssistantCard({
   assistant,
   onPause,
   onResume,
+  onCap,
+  onFund,
+  canFund,
   busy,
 }: {
   assistant: Assistant
   onPause: () => void
   onResume: () => void
+  onCap: (ccd: number) => void
+  onFund: (ccd: number) => void
+  canFund: boolean
   busy: boolean
 }) {
   const a = assistant
@@ -93,6 +195,16 @@ function AssistantCard({
         <p className="muted small">It hasn’t signed up anywhere yet.</p>
       )}
 
+      {a.budget && (
+        <BudgetPanel
+          budget={a.budget}
+          canFund={canFund}
+          busy={busy}
+          onCap={onCap}
+          onFund={onFund}
+        />
+      )}
+
       <div className="actions">
         {a.paused ? (
           <>
@@ -123,13 +235,16 @@ function AssistantCard({
 export function MyAssistant() {
   const [session, setSession] = useState(saved)
   const [assistants, setAssistants] = useState<Assistant[] | null>(null)
+  const [budgetAccount, setBudgetAccount] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [needsWallet, setNeedsWallet] = useState(false)
 
   const load = useCallback(async (token: string) => {
     try {
-      setAssistants((await owner.assistants(token)).assistants)
+      const result = await owner.assistants(token)
+      setAssistants(result.assistants)
+      setBudgetAccount(result.budgetAccount)
     } catch (e) {
       // An expired session: sign in again.
       setSession(null)
@@ -169,6 +284,31 @@ export function MyAssistant() {
       setBusy(null)
     }
   }
+
+  const run = async (id: string, work: (token: string) => Promise<unknown>) => {
+    if (!session) return
+    setBusy(id)
+    setError(null)
+    try {
+      await work(session.token)
+      await load(session.token)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const fund = (id: string, amount: number) =>
+    run(id, async (token) => {
+      if (!session || !budgetAccount || !(amount > 0)) return
+      const hash = await sendCcd(
+        session.account,
+        budgetAccount,
+        BigInt(Math.round(amount * 1_000_000)),
+      )
+      await owner.deposit(token, id, hash)
+    })
 
   const act = async (id: string, action: 'pause' | 'resume') => {
     if (!session) return
@@ -231,6 +371,11 @@ export function MyAssistant() {
                 busy={busy !== null}
                 onPause={() => act(a.agentTokenId, 'pause')}
                 onResume={() => act(a.agentTokenId, 'resume')}
+                onCap={(capCcd) =>
+                  run(a.agentTokenId, (t) => owner.setCap(t, a.agentTokenId, capCcd))
+                }
+                onFund={(amount) => fund(a.agentTokenId, amount)}
+                canFund={Boolean(budgetAccount)}
               />
             ))}
           </div>

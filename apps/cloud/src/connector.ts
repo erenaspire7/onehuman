@@ -14,7 +14,9 @@ import {
 } from '@onehuman/chain/registry'
 import { generateAgentKey, importAgentKey, toHex, utf8, type AgentKey } from '@onehuman/core'
 import { createAgentSigner } from '@onehuman/sdk'
+import { decodePaymentResponseHeader } from '@x402/fetch'
 import { Hono } from 'hono'
+import { ccd, current, newBudget, recordPayment, refusal, type Budget } from './budget.ts'
 
 export interface Connection {
   /** SHA-256 of the secret in the connector link. The secret itself is never stored. */
@@ -31,6 +33,8 @@ export interface Connection {
   sponsored?: number
   /** Paused by its owner on the My assistant page: it signs up nowhere until resumed. */
   paused?: boolean
+  /** What the assistant may spend on more credits, and what it has spent. */
+  budget?: Budget
   createdAt: number
 }
 
@@ -52,6 +56,8 @@ export interface ConnectorDeps {
   verifier: SetupVerifier
   /** Pays the fees for the person's registry transactions; absent when no anchor is set. */
   sponsor?: Sponsor
+  /** Buying credits over x402 from the budget account; absent when no budget account is set. */
+  payments?: { pay: typeof fetch; priceMicro: number; credits: number }
 }
 
 const MAX_CONNECTIONS = 5000
@@ -118,6 +124,54 @@ export function createConnector(deps: ConnectorDeps) {
     'The person you are helping has paused you in OneHuman, so you cannot sign up for trials. ' +
     `They can resume you at ${deps.webOrigin}/assistant.`
 
+  const spendingPage = () => `${deps.webOrigin}/assistant`
+
+  /** Buys more credits over x402 when a trial runs out, within the person's budget. */
+  async function topUp(c: Connection, platform: string, apiKey: string) {
+    const payments = deps.payments!
+    const budget = (c.budget ??= newBudget())
+    const at = Date.now()
+    const why = refusal(budget, payments.priceMicro, at)
+    if (why) {
+      const reason = {
+        no_cap: 'Your person hasn’t set a spending budget for you yet',
+        over_cap: 'You’ve reached this month’s spending cap your person set',
+        no_funds: 'Your spending budget is empty',
+      }[why]
+      return {
+        ok: false,
+        note: `${reason}, so you can’t buy more credits on ${platform}. They can change that at ${spendingPage()}.`,
+      }
+    }
+    const origin = deps.platforms[platform]
+    const response = await payments
+      .pay(`${origin}/v1/credits`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}` },
+      })
+      .catch(() => null)
+    const settled = response?.headers.get('payment-response')
+    if (!response?.ok || !settled) {
+      return { ok: false, note: `Buying more credits on ${platform} didn’t go through.` }
+    }
+    const { transaction } = decodePaymentResponseHeader(settled)
+    recordPayment(budget, {
+      at,
+      platform,
+      micro: payments.priceMicro,
+      credits: payments.credits,
+      transaction,
+    })
+    const left = current(budget, at).capMicro - budget.spentThisMonthMicro
+    return {
+      ok: true,
+      note:
+        `Your trial ran out, so you bought ${payments.credits} more credits on ${platform} for ` +
+        `${ccd(payments.priceMicro)} from your person’s budget (${ccd(left)} left of this month’s cap). ` +
+        `Paid on Concordium over x402: transaction ${transaction.slice(0, 12)}…`,
+    }
+  }
+
   async function trialsFor(c: Connection): Promise<Trials> {
     if (c.paused) {
       const paused = async () => pausedReply()
@@ -135,6 +189,7 @@ export function createConnector(deps: ConnectorDeps) {
         fetch: deps.fetch,
       }),
       setupLink: async () => setupUrl(c),
+      topUp: deps.payments ? (platform, apiKey) => topUp(c, platform, apiKey) : undefined,
       accounts: {
         load: async () => ({ ...c.accounts }),
         save: async (accounts) => {

@@ -1,5 +1,5 @@
 // One product's public API: what agents and bots call.
-import { Hono, type Context } from 'hono'
+import { Hono, type Context, type MiddlewareHandler } from 'hono'
 import { cors } from 'hono/cors'
 import { ProductError, type AgentProof, type Product } from './product.ts'
 import { brandFor, renderHome, renderLlms } from './site.ts'
@@ -36,7 +36,15 @@ export interface SiteLinks {
   onehumanApi: string
 }
 
-export function createProductApp(product: Product, links?: SiteLinks) {
+/** Credits a top-up buys, and the paywall that takes the payment for them (x402). */
+export interface TopUps {
+  credits: number
+  paywall: MiddlewareHandler
+  /** The settled payment's transaction hash, which the paywall leaves on the context. */
+  transactionOf: (c: Context) => string
+}
+
+export function createProductApp(product: Product, links?: SiteLinks, topUps?: TopUps) {
   const app = new Hono()
   app.use('*', cors())
   app.onError((error, c) => {
@@ -70,6 +78,18 @@ export function createProductApp(product: Product, links?: SiteLinks) {
     const { prompt } = await json(c)
     return c.json(await product.complete(apiKey(c), String(prompt ?? '')))
   })
+  if (topUps) {
+    // The API key is checked before payment, so nobody pays for an account that doesn't exist.
+    app.post(
+      '/v1/credits',
+      async (c, next) => {
+        await product.account(apiKey(c))
+        return next()
+      },
+      topUps.paywall,
+      (c) => c.json(product.addCredits(apiKey(c), topUps.credits, topUps.transactionOf(c))),
+    )
+  }
   app.get('/v1/stats', (c) => c.json(product.stats()))
   app.get('/v1/events', (c) => c.json(product.events(Number(c.req.query('since') ?? 0))))
   return app

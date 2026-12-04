@@ -21,6 +21,14 @@ export type VerificationState =
   | { status: 'already_claimed' }
   | { status: 'refused'; reason: string }
 
+/** A paid top-up, recorded with its on-chain transaction. */
+export interface Purchase {
+  at: number
+  credits: number
+  /** The settled x402 payment's transaction hash on Concordium. */
+  transaction: string
+}
+
 interface Account {
   apiKey: string
   agentTokenId: string | null
@@ -28,6 +36,7 @@ interface Account {
   granted: number
   spent: number
   verification: VerificationState
+  purchases?: Purchase[]
 }
 
 export interface AccountView {
@@ -46,6 +55,7 @@ export type ProductEvent = {
     | 'impersonator_refused'
     | 'repeat_refused'
     | 'refused'
+    | 'topped_up'
   agentTokenId: string | null
   detail?: string
 }
@@ -222,6 +232,18 @@ export function createProduct({
         throw new ProductError('unavailable')
       }
       return { output, ...view(account) }
+    },
+
+    /** Credits bought with a settled payment. Each transaction counts once. */
+    addCredits(apiKey: string, credits: number, transaction: string): AccountView {
+      const account = find(apiKey)
+      account.purchases ??= []
+      if (!account.purchases.some((p) => p.transaction === transaction)) {
+        account.purchases.push({ at: now(), credits, transaction })
+        account.granted += credits
+        log('topped_up', account, transaction)
+      }
+      return view(account)
     },
 
     /** Checks every pending approval with OneHuman, so upgrades show without waiting for the agent. */

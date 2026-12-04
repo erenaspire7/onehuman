@@ -12,7 +12,9 @@ import { readConfig } from '@onehuman/verifier/config'
 import { createMemoryStore, type StoreSnapshot } from '@onehuman/verifier/store'
 import { createOneHumanClient } from '@onehuman/sdk'
 import dashboardPage from '../../examples/public/dashboard.html'
+import { buildAccountSigner } from '@concordium/web-sdk'
 import { createAnswerer, type Usage } from './ai.ts'
+import { createFacilitator, creditsPaywall, payingFetch, TOP_UP } from './payments.ts'
 import { createConnector, type Connection } from './connector.ts'
 import { createOwnerApp } from './owner.ts'
 import { demoPlatforms, type Env } from './env.ts'
@@ -56,6 +58,24 @@ export class World extends DurableObject<Env> {
     const built = await buildVerifier(readConfig(env as unknown as Record<string, string>), store)
     const verifier = built.app
 
+    // ---- Payments: x402 top-ups, settled by OneHuman's facilitator (the anchor account) ----
+    const grpc = built.chain.grpc
+    const anchor =
+      env.ANCHOR_ACCOUNT && env.ANCHOR_SIGN_KEY
+        ? { account: env.ANCHOR_ACCOUNT, signer: buildAccountSigner(env.ANCHOR_SIGN_KEY) }
+        : null
+    const facilitator = anchor ? createFacilitator(grpc, anchor) : null
+    // The demo platforms are paid into the anchor account; the budget account pays them.
+    const topUps =
+      facilitator && anchor
+        ? {
+            credits: TOP_UP.credits,
+            paywall: creditsPaywall(facilitator, anchor.account),
+            transactionOf: (c: { get: (k: never) => unknown }) =>
+              (c.get('payment' as never) as { transaction: string }).transaction,
+          }
+        : undefined
+
     // ---- The demo platforms ----
     const usage: Usage = (await storage.get<Usage>('ai-usage')) ?? { day: '', calls: 0 }
     const answerFor = createAnswerer(env.AI, usage)
@@ -78,7 +98,11 @@ export class World extends DurableObject<Env> {
       products.push(product)
       apps.set(
         p.origin,
-        createProductApp(product, { origin: p.origin, onehumanWeb: web, onehumanApi: web }),
+        createProductApp(
+          product,
+          { origin: p.origin, onehumanWeb: web, onehumanApi: web },
+          topUps as never,
+        ),
       )
     }
 
@@ -108,6 +132,17 @@ export class World extends DurableObject<Env> {
       fetch: localFetch,
       verifier: built.verifier,
       sponsor: built.chain.sponsor,
+      payments:
+        env.BUDGET_ACCOUNT && env.BUDGET_SIGN_KEY
+          ? {
+              pay: payingFetch(localFetch, grpc, {
+                account: env.BUDGET_ACCOUNT,
+                signer: buildAccountSigner(env.BUDGET_SIGN_KEY),
+              }),
+              priceMicro: Number(TOP_UP.microCcd),
+              credits: TOP_UP.credits,
+            }
+          : undefined,
     })
 
     const owner = createOwnerApp({
@@ -118,6 +153,7 @@ export class World extends DurableObject<Env> {
       webOrigin: web,
       platforms: Object.fromEntries(platforms.map((p) => [p.name, p.origin])),
       fetch: localFetch,
+      budgetAccount: env.BUDGET_ACCOUNT,
     })
 
     function route(origin: string, path: string): App | null {

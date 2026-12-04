@@ -494,6 +494,8 @@
             ]
           case 'repeat_refused':
             return ['✕', 'bad', `${Agent}'s human already has a $5 trial here, refused`]
+          case 'topped_up':
+            return ['₵', 'good', `${Agent} bought 100 more credits for 0.5 CCD, paid over x402`]
           default:
             return [
               '✕',
