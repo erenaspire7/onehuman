@@ -10,8 +10,8 @@ Where things stand on 6 December 2026. The submission is due **Wednesday 9 Decem
 - [ ] Make the repo public.
 - [ ] Check ChatGPT can add the connector too (developer mode, no authentication). The user's task.
 - [ ] Decide on Ragnarok as a real platform in place of Atlas (about a day across both repos).
-      With three days left, the video already filmed on Atlas's siblings, it likely waits until
-      after the hackathon.
+      With three days left and the video already filmed, it likely waits until after the
+      hackathon.
 - [ ] Optional: add agent #1419's two registration transactions to the CCDScan links.
 - [ ] Optional: rotate the local demo platform keys (`env:init`), since they were printed in a
       terminal on 5 December.
