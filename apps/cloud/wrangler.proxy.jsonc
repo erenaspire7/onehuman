@@ -4,20 +4,28 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "onehuman-proxy",
   "main": "src/proxy.ts",
+  "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "env": {
     "nimbus": {
       "name": "onehuman-nimbus",
+      "workers_dev": true,
       "services": [{ "binding": "MAIN", "service": "onehuman" }],
     },
     "quill": {
       "name": "onehuman-quill",
+      "workers_dev": true,
       "services": [{ "binding": "MAIN", "service": "onehuman" }],
     },
     "atlas": {
       "name": "onehuman-atlas",
+      "workers_dev": true,
       "services": [{ "binding": "MAIN", "service": "onehuman" }],
     },
-    "demo": { "name": "onehuman-demo", "services": [{ "binding": "MAIN", "service": "onehuman" }] },
+    "demo": {
+      "name": "onehuman-demo",
+      "workers_dev": true,
+      "services": [{ "binding": "MAIN", "service": "onehuman" }],
+    },
   },
 }

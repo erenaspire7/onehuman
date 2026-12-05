@@ -4,6 +4,8 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "onehuman",
   "main": "src/worker.ts",
+  // Keep the workers.dev URL when deploy.ts adds a custom domain: links to it still work.
+  "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {

@@ -1,6 +1,9 @@
 // Deploys OneHuman to the logged-in Cloudflare account (run `npx wrangler login` first):
 // the main Worker with the site, then one proxy Worker per demo platform and the dashboard.
-// Every origin is on the account's workers.dev subdomain, which this script looks up.
+// Every origin is on the account's workers.dev subdomain, which this script looks up. Set
+// ONEHUMAN_DOMAIN (a Cloudflare zone on the same account, e.g. example.com) to serve them on
+// custom domains instead: onehuman.example.com, onehuman-demo.example.com and so on. The
+// workers.dev URLs stay up and redirect pages to the custom domains.
 //
 // Secrets: a new MASTER_SECRET, ADMIN_KEY and platform API keys are made on the first run and kept
 // in .cloud-secrets.json (gitignored), so later deploys keep the same codes and keys. The anchor
@@ -38,7 +41,10 @@ if (!account) throw new Error('No Cloudflare account found. Run `npx wrangler lo
 const { subdomain } = await api(`/accounts/${account}/workers/subdomain`)
 if (!subdomain) throw new Error('Pick a workers.dev subdomain in the Cloudflare dashboard first.')
 
-const origin = (name: string) => `https://${name}.${subdomain}.workers.dev`
+const DOMAIN = process.env.ONEHUMAN_DOMAIN ?? 'erenaspire7.dev'
+const host = (name: string) => (DOMAIN ? `${name}.${DOMAIN}` : `${name}.${subdomain}.workers.dev`)
+const origin = (name: string) => `https://${host(name)}`
+const domainFlag = (name: string) => (DOMAIN ? ['--domain', host(name)] : [])
 const WEB = origin('onehuman')
 const DEMO = origin('onehuman-demo')
 const PLATFORMS = [
@@ -123,6 +129,7 @@ try {
       `DEMO_ORIGIN:${DEMO}`,
       '--secrets-file',
       upload,
+      ...domainFlag('onehuman'),
     ],
     { stdio: 'inherit' },
   )
@@ -130,9 +137,21 @@ try {
   writeFileSync(upload, '{}')
 }
 for (const env of [...PLATFORMS.map((p) => p.id), 'demo'])
-  run('npx', ['wrangler', 'deploy', '-c', 'wrangler.proxy.jsonc', '--env', env], {
-    stdio: 'inherit',
-  })
+  run(
+    'npx',
+    [
+      'wrangler',
+      'deploy',
+      '-c',
+      'wrangler.proxy.jsonc',
+      '--env',
+      env,
+      ...domainFlag(`onehuman-${env}`),
+    ],
+    {
+      stdio: 'inherit',
+    },
+  )
 
 console.log(`\nOneHuman:   ${WEB}`)
 console.log(`Connect:    ${WEB}/connect`)
