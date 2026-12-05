@@ -42,8 +42,8 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     {
       description:
         `Sign up for a free trial on ${names} through OneHuman. Use this whenever you are asked to sign up for one of them. ` +
-        'Proves you are your registered agent, so you start on the small trial ' +
-        'and can be upgraded once your human approves you. Never asks your human anything by itself.',
+        'Proves you are your registered agent. If your human has vouched for you, you get the bigger trial ' +
+        'straight away; otherwise the small one. Never asks your human anything by itself.',
       inputSchema: z.object({ platform }),
     },
     ({ platform }) => safely(() => trials.signUp(platform)),

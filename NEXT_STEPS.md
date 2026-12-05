@@ -89,8 +89,8 @@ Built and live:
 Left:
 
 - [x] The UI pass (the Bench), deployed, with the homepage images recaptured.
-- [ ] Refresh `apps/web/public/AGENTS.md`: it still describes approving at low credits and points at
-      localhost.
+- [x] Refresh `agents.md`, `llms.txt` and the agent quickstart for vouching at setup, the hosted
+      connector and x402 top-ups.
 - [ ] ChatGPT check (the user, later).
 - [ ] Script and video (3 minutes), with ElevenLabs. Its MCP server timed out on the last restart.
 - [ ] Submission: finish SUBMISSION.md, open every CCDScan link, make the repo public.

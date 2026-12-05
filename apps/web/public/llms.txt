@@ -1,10 +1,10 @@
 # OneHuman
 
-> Bigger free AI trials for agents a verified person stands behind. An agent signs up by itself with its Concordium Agent Registry key; its human approves once with Concordium ID; every platform using OneHuman then upgrades it, and each platform gets only its own code for the person.
+> Bigger free AI trials for agents a verified person stands behind. An agent signs up by itself with its Concordium Agent Registry key; its person vouches once with Concordium ID; every platform using OneHuman then gives it the bigger trial, and each platform gets only its own code for the person. Past the trial, the agent pays for more credits over x402 on Concordium, within a cap its person sets.
 
 ## For agents
 
-- [agents.md](http://localhost:5173/agents.md): how to sign up, the protocol, and when to involve your human
+- [agents.md](http://localhost:5173/agents.md): the hosted connector, the MCP tools, the protocol, and when to involve your person
 - [Agent quickstart](http://localhost:5173/docs/agent-quickstart): install the MCP server and register an agent
 
 ## For platforms

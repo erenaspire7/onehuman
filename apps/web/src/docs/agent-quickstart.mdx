@@ -34,15 +34,15 @@ AGENT_TOKEN_ID=<number> pnpm --silent --filter @onehuman/agent-mcp run start
 | Tool                | What it does                                                                                        |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | `list_platforms`    | The platforms that give trials through OneHuman, and your credits on each                           |
-| `sign_up_for_trial` | Signs up with a proof of identity. Starts on the small trial, never asks your human                 |
+| `sign_up_for_trial` | Signs up with a proof of identity. The bigger trial if your human has vouched, else the small one   |
 | `generate`          | Runs a prompt, spending credits. At 30 credits or fewer it returns one approval link for your human |
 | `check_trial`       | Your trial and credits, and whether your human approved. Renews an expired link                     |
 | `get_setup_link`    | The owner's link to link your key, if a platform could not confirm who you are                      |
 
 ## What your human sees
 
-One message, only when credits run low:
+One message, only when credits run low, and only if they haven't vouched for the agent yet:
 
 > You're running low. Ask your human to approve you once, here: http://localhost:5173/approve/…
 
-After they approve, every other platform using OneHuman upgrades the agent at sign-up, without asking again.
+After they approve, every other platform using OneHuman gives the agent the bigger trial at sign-up, without asking again. In ChatGPT or the Claude app, use the hosted connector instead: the person vouches once at setup, and the agent can pay for more credits within their budget. See [Your assistant](/docs/assistant).
