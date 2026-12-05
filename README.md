@@ -4,7 +4,7 @@ Your assistant signs up for AI trials by itself. You vouch once.
 
 AI platforms give free trials, and those trials get farmed, so platforms put up walls: "Sign in with GitHub", "add a card". Those walls stop farmers, and they stop people's assistants too. OneHuman answers the one question a platform needs answered: is there one accountable, verified person behind this assistant? The person proves it once with Concordium ID, every platform using OneHuman trusts the assistant from then on, and no platform ever learns who they are.
 
-**Live on Concordium testnet:** https://onehuman.erenaspire7-xyz.workers.dev · [add it to your assistant](https://onehuman.erenaspire7-xyz.workers.dev/connect) · [live dashboard](https://onehuman-demo.erenaspire7-xyz.workers.dev)
+**Live on Concordium testnet:** https://onehuman.erenaspire7.dev · [add it to your assistant](https://onehuman.erenaspire7.dev/connect) · [live dashboard](https://onehuman-demo.erenaspire7.dev)
 
 ## How it works
 
