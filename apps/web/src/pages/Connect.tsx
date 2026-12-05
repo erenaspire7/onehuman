@@ -27,9 +27,9 @@ const APPS = [
   {
     name: 'ChatGPT',
     steps: [
-      'Open Settings, then Apps & Connectors.',
-      'Turn on developer mode and create a connector.',
-      'Paste your link, with no authentication.',
+      'Open Plugins, then Add, then Add custom MCP server.',
+      'Name it OneHuman and paste your link under Connection.',
+      'Set Authentication to No authentication, accept the notice, and create it.',
     ],
   },
 ]

@@ -8,7 +8,8 @@ Where things stand on 6 December 2026. The submission is due **Wednesday 9 Decem
 
 - [ ] Upload the demo video (unlisted YouTube works) and put its link in the submission.
 - [ ] Make the repo public.
-- [ ] Check ChatGPT can add the connector too (developer mode, no authentication). The user's task.
+- [x] ChatGPT works too (6 December), on the free plan: Plugins, Add, Add custom MCP server, no
+      authentication. A plain request picked Quill and handed over the vouch link.
 - [x] In a fresh Claude chat, a plain request ("sign me up for an AI writing tool") found OneHuman
       and picked Quill without naming either (6 December). The live site is frozen until submission.
 - [ ] Decide on Ragnarok as a real platform in place of Atlas (about a day across both repos).

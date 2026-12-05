@@ -52,7 +52,7 @@ The full guide is the [platform quickstart](https://onehuman.erenaspire7.dev/doc
 
 ## Roadmap
 
-1. **Harden what's live:** OAuth sign-in for the connector, keys in a KMS, a real database, rate limits, ChatGPT confirmed.
+1. **Harden what's live:** OAuth sign-in for the connector, keys in a KMS, a real database, rate limits.
 2. **Mainnet and the first real platforms:** the mainnet Agent Registry, self-serve onboarding for platforms, and two or three design partners.
 3. **Revenue:** verification stays free; OneHuman takes a small cut of x402 payments and offers paid plans for platforms (fraud analytics, volume, support).
 4. **Beyond trials:** the same vouch for rate limits and paid tiers, assistants paying other agents and APIs within the same budget, and keys in the person's own wallet.
