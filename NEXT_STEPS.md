@@ -29,8 +29,10 @@ Make sure everything the video shows is finished before the script settles.
       Ragnarok tools (add a document by URL, ask the library). About a day across both repos.
 - [x] A UI refresh in a Linear / Vercel style, keeping the colour scheme: dark-first midnight,
       hairline surfaces, a sticky blurred nav. The dashboard and the homepage captures match.
-- [ ] Possibly another UI pass. Direction to be decided; do it before the homepage-for-everyone
-      copy and before recording, so the captures and video match the final look.
+- [x] A second UI pass, 5 December: "The Bench", the erenaspire7.dev design, since OneHuman will
+      live at onehuman.erenaspire7.dev. Warm ink, Instrument Serif headlines with signal-orange
+      italics, mono labels, sharp corners, no shadows, a survey grid and grain. The dashboard
+      and the homepage captures match.
 - [ ] Before filming, decide how farming runs use Workers AI: 50 bots spend about 500 calls,
       roughly a day of the free allowance and more than the 400-a-day cap.
 
@@ -76,6 +78,7 @@ and Quill's instant upgrade, cut against the voiceover and music.
 ## Status, 4 December (evening)
 
 Built and live:
+
 - [x] True "vouch once": setup and Concordium ID proof on one page, with registry fees sponsored.
 - [x] My assistant: wallet sign-in, sign-ups, credits, pause everywhere.
 - [x] Payments past the trial: x402 on Concordium, from a budget within a monthly cap.
@@ -84,7 +87,10 @@ Built and live:
 - [x] Demo reset (`run reset-demo -- --seed`), and farming kept off the agents' AI allowance.
 
 Left:
-- [ ] The UI pass, from the user's direction (before recording, then recapture the homepage images).
+
+- [x] The UI pass (the Bench), deployed, with the homepage images recaptured.
+- [ ] Refresh `apps/web/public/AGENTS.md`: it still describes approving at low credits and points at
+      localhost.
 - [ ] ChatGPT check (the user, later).
 - [ ] Script and video (3 minutes), with ElevenLabs. Its MCP server timed out on the last restart.
 - [ ] Submission: finish SUBMISSION.md, open every CCDScan link, make the repo public.

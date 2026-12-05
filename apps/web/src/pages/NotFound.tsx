@@ -5,7 +5,11 @@ export function NotFound() {
   return (
     <main>
       <Masthead
-        title="Nothing here."
+        title={
+          <>
+            Nothing <em>here.</em>
+          </>
+        }
         lead="This page doesn’t exist. If an agent sent you, ask it for the link again."
       >
         <Link className="btn btn--primary" to="/">

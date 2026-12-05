@@ -28,7 +28,7 @@
   --dur-short: 220ms;
   --dur-long: 420ms;
   --color-success: oklch(78% 0.14 150);
-  --container: 1200px;
+  --container: 1180px;
   --gutter: 32px;
   --gap-columns: 32px;
   --section-gap-s: 120px;
@@ -42,43 +42,54 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
-  /* Dark-first, Linear and Vercel style: the midnight is the canvas, surfaces lift off it by a
-     few steps of lightness, and hairlines do the separating that fills used to. */
-  --color-night: oklch(16.5% 0.042 264);
-  --color-night-2: oklch(20.5% 0.05 264);
-  --color-night-line: oklch(29% 0.05 264);
-  --color-on-night: oklch(96.5% 0.01 250);
-  --color-on-night-2: oklch(76% 0.03 256);
-  /* The old paper names now mean raised surfaces, so every component follows the canvas. */
-  --color-paper: oklch(19% 0.047 264);
-  --color-paper-2: oklch(21.5% 0.052 264);
-  --color-paper-3: oklch(25% 0.056 264);
-  --color-ink: var(--color-on-night);
-  --color-ink-2: oklch(79% 0.028 256);
-  --color-muted: oklch(63% 0.035 258);
-  --color-rule: oklch(100% 0 0 / 0.08);
-  --color-rule-strong: oklch(100% 0 0 / 0.14);
-  --surface: linear-gradient(180deg, oklch(100% 0 0 / 0.04), oklch(100% 0 0 / 0.015));
-  /* Lime is the person and the action. On midnight it reads as text too. */
-  --color-accent: oklch(88% 0.2 128);
-  --color-accent-hover: oklch(92% 0.17 128);
-  --color-accent-ink: oklch(18% 0.045 264);
+  /* "The Bench", the erenaspire7.dev design: an editorial engineer's notebook. Warm ink canvas,
+     1px rules do the separating, sharp corners, no shadows, and one accent. */
+  --ink: #0c0c0a;
+  --panel: #13130f;
+  --rule: #26251f;
+  --rule-hi: #3a3830;
+  --paper: #ece7da;
+  --dim: #aaa496;
+  --faint: #6d695e;
+  --signal: #5b8cff;
+  --live: #b8f03c;
+  --building: #ffb020;
+  --color-night: var(--ink);
+  --color-night-2: var(--panel);
+  --color-night-line: var(--rule);
+  --color-on-night: var(--paper);
+  --color-on-night-2: var(--dim);
+  /* The old paper names mean raised surfaces. */
+  --color-paper: var(--panel);
+  --color-paper-2: var(--panel);
+  --color-paper-3: #1a1a15;
+  --color-ink: var(--paper);
+  --color-ink-2: var(--dim);
+  --color-muted: var(--faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-hi);
+  --surface: linear-gradient(transparent, transparent);
+  /* Concordium blue is the one accent: emphasis, the action, links. */
+  --color-accent: var(--signal);
+  --color-accent-hover: #7ca3ff;
+  --color-accent-ink: var(--ink);
   --color-accent-deep: var(--color-accent);
-  /* Mint is data: the codes and live state. */
-  --color-code: oklch(85% 0.12 170);
+  /* Codes and other machine output: mono, in paper. Lime is kept for live status only. */
+  --color-code: var(--paper);
   --color-code-deep: var(--color-code);
-  --color-focus: oklch(88% 0.2 128);
-  --color-focus-night: oklch(88% 0.2 128);
-  --color-error: oklch(72% 0.15 25);
-  --color-error-night: oklch(72% 0.15 25);
-  --font-display: 'Switzer', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Switzer', ui-sans-serif, system-ui, sans-serif;
+  --color-success: var(--live);
+  --color-focus: var(--signal);
+  --color-focus-night: var(--signal);
+  --color-error: #ff8a7a;
+  --color-error-night: #ff8a7a;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
   --font-outlier: 'JetBrains Mono', ui-monospace, monospace;
-  --radius-card: 12px;
-  --radius-control: 8px;
-  --radius-pill: 999px;
+  --radius-card: 0;
+  --radius-control: 0;
+  --radius-pill: 0;
   --rule-hair: 1px;
-  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.04) inset, 0 16px 40px -24px oklch(5% 0.03 264 / 0.8);
-  --tracking-display: -0.04em;
-  --display-weight: 600;
+  --shadow-card: none;
+  --tracking-display: -0.015em;
+  --display-weight: 400;
 }

@@ -4,37 +4,34 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>OneHuman Live Demo</title>
-    <link rel="preconnect" href="https://api.fontshare.com" />
     <link
-      href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <style>
-      /* The live demo monitor, in OneHuman's look: night by default (it is what the camera sees),
-         paper with ?theme=light. Lime is a $5 trial, mint is live data, red is a refusal, amber waits on a human. */
+      /* The live demo monitor, in OneHuman's look ("The Bench", shared with erenaspire7.dev): ink by
+         default (it is what the camera sees), paper with ?theme=light. Lime is a $5 trial, red is a
+         refusal, blue is the wordmark, amber waits on a human. Sharp corners, no shadows. */
       :root {
         color-scheme: dark;
-        --bg: oklch(16.5% 0.042 264);
-        --surface: oklch(19% 0.047 264);
-        --surface-2: oklch(25% 0.056 264);
-        --line: oklch(100% 0 0 / 0.08);
-        --ink: oklch(96% 0.012 250);
-        --ink-2: oklch(81% 0.04 255);
-        --muted: oklch(63% 0.035 258);
-        --lime: oklch(88% 0.2 128);
-        --lime-ink: oklch(22% 0.05 262);
-        --mint: oklch(85% 0.12 170);
-        --bad: oklch(76% 0.14 25);
-        --bad-soft: oklch(36% 0.08 25);
-        --wait: oklch(84% 0.13 80);
-        --wait-soft: oklch(38% 0.06 80);
-        --good-soft: oklch(40% 0.1 135);
-        --display: 'Switzer', ui-sans-serif, system-ui, sans-serif;
-        --body: 'Switzer', ui-sans-serif, system-ui, sans-serif;
+        --bg: #0c0c0a;
+        --surface: #13130f;
+        --surface-2: #1a1a15;
+        --line: #26251f;
+        --ink: #ece7da;
+        --ink-2: #aaa496;
+        --muted: #6d695e;
+        --lime: #b8f03c;
+        --lime-ink: #0c0c0a;
+        --mint: #ece7da;
+        --accent: #5b8cff;
+        --bad: #ff6b5b;
+        --bad-soft: #3a1612;
+        --wait: #ffb020;
+        --wait-soft: #33260b;
+        --good-soft: #2a3510;
+        --display: 'Instrument Serif', ui-serif, Georgia, serif;
+        --body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
         --mono: 'JetBrains Mono', ui-monospace, monospace;
       }
       :root[data-theme='light'] {
@@ -62,10 +59,7 @@
       }
       body {
         margin: 0;
-        background:
-          radial-gradient(55% 45% at 50% -10%, oklch(46% 0.15 264 / 0.45), transparent 70%),
-          var(--bg);
-        background-attachment: fixed;
+        background: var(--bg);
         color: var(--ink);
         font: 16px/1.5 var(--body);
         font-variant-numeric: tabular-nums;
@@ -103,22 +97,17 @@
       }
       .wordmark {
         display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font: 600 24px/1 var(--display);
-        letter-spacing: -0.03em;
+        align-items: baseline;
+        font: 400 30px/1 var(--display);
+        letter-spacing: -0.01em;
         text-decoration: none;
       }
-      .wordmark::before {
-        content: '';
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--lime);
+      .wordmark em {
+        color: var(--accent, #2f5fd6);
       }
       h1 {
         margin: 0;
-        font: 500 24px/1 var(--display);
+        font: 400 30px/1 var(--display);
         letter-spacing: -0.02em;
         color: var(--ink-2);
       }
@@ -136,11 +125,11 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        border-radius: 999px;
+        border-radius: 0;
         padding: 6px 14px;
         font-size: 14px;
         color: var(--ink-2);
-        background: oklch(100% 0 0 / 0.05);
+        background: transparent;
         border: 1px solid var(--line);
       }
       .dot {
@@ -156,11 +145,9 @@
         background: var(--bad);
       }
       .card {
-        background:
-          linear-gradient(180deg, oklch(100% 0 0 / 0.04), oklch(100% 0 0 / 0.015)), var(--surface);
+        background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 12px;
-        box-shadow: 0 16px 40px -24px oklch(5% 0.03 264 / 0.8);
+        border-radius: 0;
       }
       :root[data-theme='light'] .card {
         background: var(--surface);
@@ -176,7 +163,7 @@
         gap: 4px;
       }
       .tile .value {
-        font: 600 60px/1 var(--display);
+        font: 400 75px/1 var(--display);
         letter-spacing: -0.04em;
         transform-origin: left center;
       }
@@ -234,7 +221,7 @@
       }
       .platform h2 {
         margin: 0 0 12px;
-        font: 600 22px/1.1 var(--display);
+        font: 400 27px/1.1 var(--display);
         letter-spacing: -0.02em;
         display: flex;
         justify-content: space-between;
@@ -271,7 +258,7 @@
       }
       .feed h2 {
         margin: 0 0 12px;
-        font: 600 20px/1.1 var(--display);
+        font: 400 25px/1.1 var(--display);
         letter-spacing: -0.02em;
         display: flex;
         justify-content: space-between;
@@ -359,7 +346,7 @@
       <header>
         <div>
           <div class="brand">
-            <a class="wordmark" href="http://localhost:5173/">OneHuman</a>
+            <a class="wordmark" href="http://localhost:5173/">One<em>Human</em></a>
             <h1>Live demo</h1>
           </div>
           <p class="sub">

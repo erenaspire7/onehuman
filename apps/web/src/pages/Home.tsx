@@ -1,5 +1,5 @@
 // The landing page: one person vouches once, and every platform gets its own code for them.
-import { useEffect, useRef } from 'react'
+import { type CSSProperties, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { DEMO_URL } from '../lib/api.ts'
 
@@ -49,14 +49,15 @@ export function Home() {
       <section className="night">
         <div className="container hero">
           <div>
-            <h1>
-              Your assistant signs up. <span className="vouch">You vouch once.</span>
+            <p className="label rise">Built on Concordium · Live on testnet</p>
+            <h1 className="rise" style={{ '--i': 1 } as CSSProperties}>
+              Your assistant signs up. <em>You vouch once.</em>
             </h1>
-            <p className="lead">
+            <p className="lead rise" style={{ '--i': 2 } as CSSProperties}>
               ChatGPT or Claude gets the bigger free trial on AI platforms. They see a verified
               person behind it, never who.
             </p>
-            <div className="actions">
+            <div className="actions rise" style={{ '--i': 3 } as CSSProperties}>
               <Link className="btn btn--primary" to="/connect">
                 Add to your assistant
               </Link>
@@ -65,7 +66,11 @@ export function Home() {
               </Link>
             </div>
           </div>
-          <figure className="fan" aria-label="One person, three platform codes">
+          <figure
+            className="fan rise"
+            style={{ '--i': 2 } as CSSProperties}
+            aria-label="One person, three platform codes"
+          >
             <div className="person">
               <div className="disc">
                 one
@@ -95,7 +100,9 @@ export function Home() {
 
       <section className="container section" id="compare" aria-labelledby="compare-head">
         <div className="section-head">
-          <h2 id="compare-head">Your assistant meets a free trial today.</h2>
+          <h2 id="compare-head">
+            Your assistant meets a free trial <em>today.</em>
+          </h2>
           <p>Sign-up walls assume a person at the keyboard, so your assistant gets stuck.</p>
         </div>
         <div className="compare">
@@ -168,7 +175,9 @@ export function Home() {
 
       <section className="container section split" aria-labelledby="approve-head">
         <div className="split-text">
-          <h2 id="approve-head">You vouch once, in your wallet.</h2>
+          <h2 id="approve-head">
+            You vouch <em>once,</em> in your wallet.
+          </h2>
           <p className="lead">
             The first time your assistant signs up, it hands you one link. About a minute, then
             never again.
@@ -198,7 +207,9 @@ export function Home() {
 
       <section className="container section split" aria-labelledby="agent-head">
         <div className="split-text">
-          <h2 id="agent-head">It never asks again, and never overspends.</h2>
+          <h2 id="agent-head">
+            It never asks again, and <em>never overspends.</em>
+          </h2>
           <p className="lead">
             After you vouch, it signs up on its own. When a trial runs out, it pays for more, only
             within the budget you set.
@@ -225,7 +236,9 @@ export function Home() {
 
       <section className="container section split" aria-labelledby="charge-head">
         <div className="split-text">
-          <h2 id="charge-head">You stay in charge.</h2>
+          <h2 id="charge-head">
+            You stay <em>in charge.</em>
+          </h2>
           <p className="lead">
             Sign in with your wallet to see everything your assistant did, and switch it off.
           </p>
@@ -276,7 +289,9 @@ export function Home() {
 
       <section className="container section split" aria-labelledby="bots-head">
         <div className="split-text">
-          <h2 id="bots-head">Fifty bots, fifty $1 trials.</h2>
+          <h2 id="bots-head">
+            Fifty bots, <em>fifty $1 trials.</em>
+          </h2>
           <p className="lead">
             Farmers keep the small trial. Impostors can’t sign up as your assistant.
           </p>
@@ -302,7 +317,9 @@ export function Home() {
 
       <section className="container section" aria-labelledby="who-head">
         <div className="section-head">
-          <h2 id="who-head">Built for both sides of the sign-up.</h2>
+          <h2 id="who-head">
+            Built for <em>both sides</em> of the sign-up.
+          </h2>
         </div>
         <div className="audiences">
           <div className="well audience">

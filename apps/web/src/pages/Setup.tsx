@@ -169,7 +169,15 @@ function ConnectSetup({ token }: { token: string }) {
   return (
     <main>
       <Masthead
-        title={vouched ? 'Your assistant is vouched for.' : 'Vouch for your assistant, once.'}
+        title={
+          vouched ? (
+            'Your assistant is vouched for.'
+          ) : (
+            <>
+              Vouch for your assistant, <em>once.</em>
+            </>
+          )
+        }
         lead={
           vouched
             ? 'Go back to your chat and ask it again. Every platform that uses OneHuman gives it the bigger trial from its first sign-up.'

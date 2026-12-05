@@ -327,7 +327,11 @@ export function MyAssistant() {
   return (
     <main>
       <Masthead
-        title="My assistant."
+        title={
+          <>
+            My <em>assistant.</em>
+          </>
+        }
         lead={
           session
             ? `Signed in as ${shortAccount(session.account)}. What your assistants did, and an off switch.`

@@ -37,7 +37,11 @@ export function Platforms() {
   return (
     <main>
       <Masthead
-        title="Keep the generous trial. Lose the farmers."
+        title={
+          <>
+            Keep the generous trial. <em>Lose the farmers.</em>
+          </>
+        }
         lead="Four steps with the SDK. Your sign-up flow stays as it is."
       >
         <Link className="btn btn--primary" to="/docs/platform-quickstart">

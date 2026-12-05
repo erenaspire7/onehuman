@@ -46,8 +46,9 @@
 }
 .tab[aria-selected='true'] {
   color: var(--color-ink);
-  background: oklch(100% 0 0 / 0.05);
-  border-color: var(--color-rule);
+  background: transparent;
+  border-color: var(--rule-hi);
+  border-top-color: var(--signal);
 }
 .tab-n {
   font: 500 var(--text-sm) / 1 var(--font-outlier);
@@ -59,13 +60,9 @@
   gap: var(--space-xl);
   padding: var(--space-2xl);
   min-height: 420px;
-  background:
-    radial-gradient(80% 60% at 50% 0%, oklch(46% 0.15 264 / 0.35), transparent 70%), var(--surface),
-    var(--color-paper);
+  background: var(--panel);
   border: var(--rule-hair) solid var(--color-rule);
-  box-shadow: var(--shadow-card);
   color: var(--color-on-night);
-  border-radius: var(--radius-card);
 }
 .step-panel .lead {
   color: var(--color-on-night-2);
@@ -75,8 +72,8 @@
   background: none;
 }
 .figure-value {
-  font: 600 clamp(4rem, 7vw, 6.5rem) / 0.9 var(--font-display);
-  letter-spacing: -0.04em;
+  font: italic 400 clamp(4.5rem, 8vw, 7.5rem) / 0.9 var(--font-display);
+  letter-spacing: -0.02em;
   color: var(--color-accent);
 }
 .figure-value .unit {

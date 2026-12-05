@@ -68,7 +68,11 @@ export function Connect() {
   return (
     <main>
       <Masthead
-        title="Add OneHuman to your assistant."
+        title={
+          <>
+            Add OneHuman to <em>your assistant.</em>
+          </>
+        }
         lead="ChatGPT or the Claude app can then sign up for AI trials for you. You vouch once, from your Concordium Wallet."
       />
       <div className="container screen screen-grid">

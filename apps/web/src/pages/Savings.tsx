@@ -85,7 +85,11 @@ export function Savings() {
   return (
     <main>
       <Masthead
-        title="What a platform saves."
+        title={
+          <>
+            What a platform <em>saves.</em>
+          </>
+        }
         lead="A model, not measured data. Coverage, the share of your users who can verify, matters most."
       />
       <div className="container screen">

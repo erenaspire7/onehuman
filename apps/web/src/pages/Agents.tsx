@@ -20,7 +20,11 @@ export function Agents() {
   return (
     <main>
       <Masthead
-        title="An agent that signs up itself."
+        title={
+          <>
+            An agent that <em>signs up itself.</em>
+          </>
+        }
         lead="Your agent signs up by itself. You approve once, when it runs low."
       >
         <Link className="btn btn--primary" to="/docs/agent-quickstart">

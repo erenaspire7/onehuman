@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { DEMO_URL } from '../lib/api.ts'
 import { FOOTER, REPO_URL } from '../site.ts'
@@ -35,9 +35,17 @@ export function Masthead({
   return (
     <header className="night masthead">
       <div className="container">
-        <h1>{title}</h1>
-        {lead && <p className="lead">{lead}</p>}
-        {children && <div className="actions">{children}</div>}
+        <h1 className="rise">{title}</h1>
+        {lead && (
+          <p className="lead rise" style={{ '--i': 1 } as CSSProperties}>
+            {lead}
+          </p>
+        )}
+        {children && (
+          <div className="actions rise" style={{ '--i': 2 } as CSSProperties}>
+            {children}
+          </div>
+        )}
       </div>
     </header>
   )
@@ -52,7 +60,7 @@ export function Layout() {
       <div className="night site-nav">
         <nav className="container nav" aria-label="Main">
           <Link to="/" className="wordmark">
-            OneHuman
+            One<em>Human</em>
           </Link>
           <div className="nav-links">
             <NavLink to="/connect">Add to your assistant</NavLink>
@@ -79,7 +87,9 @@ export function Layout() {
       <footer className="night site-footer">
         <div className="container footer-grid">
           <div className="footer-about">
-            <span className="wordmark">OneHuman</span>
+            <span className="wordmark">
+              One<em>Human</em>
+            </span>
             <p>
               Bigger free trials for AI agents a verified person stands behind. Built on Concordium.
             </p>

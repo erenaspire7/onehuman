@@ -49,9 +49,8 @@
   outline-offset: 2px;
 }
 .docs-nav a[aria-current='page'] {
-  background: oklch(100% 0 0 / 0.06);
-  color: var(--color-ink);
-  box-shadow: inset 2px 0 0 var(--color-accent);
+  color: var(--signal);
+  box-shadow: inset 1px 0 0 var(--signal);
 }
 .docs-body {
   max-width: 40rem;
@@ -61,19 +60,19 @@
   align-content: start;
 }
 .docs-body h1 {
-  font-size: var(--text-display-s);
-  line-height: 1;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  line-height: 0.98;
   margin-bottom: var(--space-md);
 }
 .docs-body h2 {
-  font-size: var(--text-xl);
-  letter-spacing: -0.03em;
+  font-size: 2rem;
+  line-height: 1.05;
   margin-top: var(--space-xl);
   scroll-margin-top: 120px;
 }
 .docs-body h3 {
-  font-size: var(--text-lg);
-  letter-spacing: -0.025em;
+  font-size: 1.5rem;
+  line-height: 1.1;
   margin-top: var(--space-lg);
   scroll-margin-top: 120px;
 }
@@ -92,6 +91,9 @@
   color: var(--color-ink);
   font-weight: 500;
 }
+.docs-body li::marker {
+  color: var(--signal);
+}
 .docs-body ul,
 .docs-body ol {
   margin: 0;
@@ -105,9 +107,8 @@
 }
 .docs-body :not(pre) > code {
   font: 400 0.875em var(--font-outlier);
-  background: oklch(100% 0 0 / 0.06);
+  background: var(--panel);
   border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--space-2xs);
   padding: 0 var(--space-2xs);
   color: var(--color-ink);
 }
@@ -117,16 +118,16 @@
   overflow-x: auto;
   font: 400 var(--text-sm) / 1.65 var(--font-outlier);
   color: var(--color-on-night);
-  background: oklch(13.5% 0.035 264);
+  background: var(--panel);
   border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-control);
 }
 .docs-body blockquote {
   margin: 0;
   padding: var(--space-md) var(--space-lg);
-  border-left: 2px solid var(--color-accent);
-  background: oklch(100% 0 0 / 0.03);
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  border-left: 1px solid var(--signal);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
 }
 .doc-table {
   overflow-x: auto;
