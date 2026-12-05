@@ -14,6 +14,32 @@ AI platforms give free trials, and those trials get farmed, so platforms put up 
 4. **Pay past the trial.** When a trial runs out, the assistant buys more credits over x402, from a budget the person funded and never past their monthly cap.
 5. **Stay in charge.** On My assistant, the person signs in with their wallet, sees every sign-up and payment, and can pause the assistant everywhere.
 
+## For platforms
+
+Keep your sign-up as it is, and add four steps with `@onehuman/sdk` (or the same calls over plain HTTP). Checking a person is free.
+
+```ts
+import { createOneHumanClient } from '@onehuman/sdk'
+
+const onehuman = createOneHumanClient({ baseUrl, apiKey, platformId: 'nimbus' })
+
+// 1. Create the account on the small trial, exactly as today.
+// 2. Hand the agent a challenge. It signs it with the key linked to it in the Agent Registry.
+app.post('/v1/signup/challenge', async () => onehuman.createChallenge())
+
+// 3. Open a session with the signed challenge.
+const session = await onehuman.openSession({ agentTokenId, challenge, signature })
+// → { status: 'verified', identifier }        a vouched person: upgrade the trial
+// → { status: 'pending', approvalUrl }        not vouched yet: the agent passes this on
+// A signature that doesn't match the registry throws `agent_not_authenticated`: an impostor.
+
+// 4. Give one bigger trial per identifier. It's the same person every time on your platform,
+//    a different code on every other platform, and never a name or a document.
+if (session.status === 'verified' && !bigTrialHolders.has(session.identifier)) upgrade(account)
+```
+
+The full guide is the [platform quickstart](https://onehuman.erenaspire7.dev/docs/platform-quickstart), and the HTTP API is in the [API reference](https://onehuman.erenaspire7.dev/docs/api). Nimbus, Quill and Atlas in `apps/examples` are working integrations.
+
 ## Concordium components
 
 | Component                                           | Used for                                                                                                            |
