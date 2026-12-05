@@ -204,11 +204,15 @@ export function Approve() {
 
           {verified && (
             <div className="result" role="status">
-              <span className="readout live">status verified</span>
+              <span className="badge badge--good">Verified</span>
               <strong>
-                {setup
-                  ? 'your assistant is vouched for'
-                  : 'the agent picks this up on its next check'}
+                {setup ? (
+                  <>
+                    Your assistant is <em>vouched for.</em>
+                  </>
+                ) : (
+                  'Your agent picks this up on its next check.'
+                )}
               </strong>
               <small className="muted">
                 {setup ? 'Go back to your chat and ask it again.' : 'You can close this tab.'}

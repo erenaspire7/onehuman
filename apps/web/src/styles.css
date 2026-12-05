@@ -892,6 +892,9 @@ pre.code {
 .result .readout.live {
   color: var(--color-code);
 }
+.result strong em {
+  color: var(--signal);
+}
 .result small {
   color: var(--color-on-night-2);
 }
