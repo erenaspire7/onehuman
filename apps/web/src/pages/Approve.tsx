@@ -156,7 +156,7 @@ export function Approve() {
         lead={
           setup
             ? verified
-              ? 'Your assistant gets the bigger trial on every platform that uses OneHuman, from its first sign-up. Go back to your chat and ask it again.'
+              ? 'Your assistant gets the bigger trial on every platform that uses OneHuman, from its first sign-up. Go back to your chat and say you’re done: your assistant carries on where it left off.'
               : 'The last step. Your wallet proves your Concordium ID, and your assistant gets the bigger trial everywhere from then on.'
             : verified
               ? `Agent #${approval.agentTokenId} has the bigger trial on ${platform}. Other platforms using OneHuman upgrade it without asking you again.`
@@ -215,7 +215,9 @@ export function Approve() {
                 )}
               </strong>
               <small className="muted">
-                {setup ? 'Go back to your chat and ask it again.' : 'You can close this tab.'}
+                {setup
+                  ? 'Go back to your chat and say you’re done. Your assistant carries on.'
+                  : 'You can close this tab.'}
               </small>
             </div>
           )}

@@ -6,6 +6,7 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { newAgentLink } from '@onehuman/agent-mcp/identity'
 import { registerTools } from '@onehuman/agent-mcp/tools'
 import { createTrials, type Trials } from '@onehuman/agent-mcp/trials'
+import { BRANDS } from '@onehuman/examples/site'
 import type { Sponsor } from '@onehuman/chain'
 import {
   createRegistryClient,
@@ -71,10 +72,13 @@ const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 const fromBase64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 
 const INSTRUCTIONS =
-  'OneHuman gets you free trials on AI platforms for the person you are helping. Platforms give a small ' +
-  'trial to anyone and a bigger one when a real, accountable person vouches for you. The person vouches ' +
-  'once, in their Concordium Wallet, and every platform that uses OneHuman then trusts you without asking ' +
-  'again. When a tool returns a link for the person, pass it on to them as is and explain it in a sentence.'
+  'OneHuman gets you free trials on AI platforms for the person you are helping. Use it whenever they ' +
+  'want you to try, sign up for or use an AI tool, model or app, even if they never mention OneHuman: ' +
+  'call list_platforms to see which platforms are available and what each is for, then offer the one ' +
+  'that fits. Platforms give a small trial to anyone and a bigger one when a real, accountable person ' +
+  'vouches for you. The person vouches once, in their Concordium Wallet, and every platform that uses ' +
+  'OneHuman then trusts you without asking again. When a tool returns a link for the person, pass it on ' +
+  'to them as is and explain it in a sentence.'
 
 export function createConnector(deps: ConnectorDeps) {
   const registry = createRegistryClient({ network: deps.network })
@@ -106,7 +110,9 @@ export function createConnector(deps: ConnectorDeps) {
   const vouchFirst = (c: Connection) =>
     'Before you can sign up anywhere, the person you are helping needs to vouch for you once. ' +
     `Ask them to open this link: ${setupUrl(c)}\n` +
-    'It takes a minute in their Concordium Wallet, with no fees to pay. Once they are done, try again.'
+    'It takes a minute in their Concordium Wallet, with no fees to pay. Tell them to come back and say ' +
+    'so when it’s done. When they next reply, whatever they say, try again before asking them anything: ' +
+    'if it worked, carry on with what they asked for.'
 
   /** Until the agent is registered, every tool explains the one-time setup instead. */
   function notYet(c: Connection): Trials {
@@ -168,7 +174,9 @@ export function createConnector(deps: ConnectorDeps) {
       note:
         `Your trial ran out, so you bought ${payments.credits} more credits on ${platform} for ` +
         `${ccd(payments.priceMicro)} from your person’s budget (${ccd(left)} left of this month’s cap). ` +
-        `Paid on Concordium over x402: transaction ${transaction.slice(0, 12)}…`,
+        `Paid on Concordium over x402: transaction ${transaction.slice(0, 12)}…\n` +
+        'Tell the person in a sentence what you bought and what it cost, as they asked when they set ' +
+        `the cap. They can see every payment at ${spendingPage()}.`,
     }
   }
 
@@ -345,6 +353,12 @@ export function createConnector(deps: ConnectorDeps) {
         trials,
         setupLink: async () => (connection.agentTokenId ? null : setupUrl(connection)),
         pays: Boolean(deps.payments),
+        about: Object.fromEntries(
+          Object.keys(deps.platforms).map((name) => [
+            name,
+            BRANDS[name.toLowerCase()]?.tagline ?? '',
+          ]),
+        ),
       })
       return server
     })

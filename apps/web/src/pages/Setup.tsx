@@ -180,7 +180,7 @@ function ConnectSetup({ token }: { token: string }) {
         }
         lead={
           vouched
-            ? 'Go back to your chat and ask it again. Every platform that uses OneHuman gives it the bigger trial from its first sign-up.'
+            ? 'Go back to your chat and say you’re done: your assistant carries on where it left off. Every platform that uses OneHuman gives it the bigger trial from its first sign-up.'
             : 'Three steps in your Concordium Wallet, about a minute. After that, your assistant never needs to ask you again.'
         }
       />
@@ -232,11 +232,31 @@ function ConnectSetup({ token }: { token: string }) {
             <div className="result" role="status">
               <span className="readout live">vouched</span>
               <strong>your assistant can sign up anywhere</strong>
-              <small className="muted">Go back to your chat and ask it again.</small>
+              <small className="muted">
+                Go back to your chat and say you’re done. Your assistant carries on.
+              </small>
             </div>
           )}
         </article>
         <aside className="screen-aside">
+          {!vouched && (
+            <>
+              <h2>No Concordium ID yet?</h2>
+              <p>
+                Install the{' '}
+                <a href={WALLET_INSTALL_URL} target="_blank" rel="noreferrer">
+                  Concordium Wallet
+                </a>{' '}
+                and create an identity in it with one of Concordium’s identity providers. You’ll
+                need an ID document, and the wallet walks you through it. Then come back to this
+                page: your link still works.
+              </p>
+              <p>
+                Until then, the platforms’ usual sign-up still works for you, and your assistant can
+                still help with everything else.
+              </p>
+            </>
+          )}
           <h2>What you’re agreeing to</h2>
           <p>
             Your assistant gets its own key, which OneHuman holds for it. The two approvals record

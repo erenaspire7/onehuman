@@ -60,8 +60,9 @@ function BudgetPanel({
         </div>
       </dl>
       <p className="muted small">
-        When a trial runs out, your assistant buys 100 more credits for 0.5 CCD, paid on Concordium
-        over x402. Never past your cap.
+        By setting a cap, you let your assistant buy more credits without asking you each time: 100
+        credits for 0.5 CCD when a trial runs out, never more than your cap in a month. It tells you
+        in the chat whenever it pays, and every payment is listed here with its receipt.
       </p>
       <div className="budget-forms">
         <label>
@@ -95,7 +96,7 @@ function BudgetPanel({
               <th>Platform</th>
               <th>Credits</th>
               <th>Amount</th>
-              <th>On chain</th>
+              <th>Receipt</th>
             </tr>
           </thead>
           <tbody>
@@ -107,7 +108,7 @@ function BudgetPanel({
                 <td>{ccd(p.micro)}</td>
                 <td>
                   <a href={EXPLORER + p.transaction} target="_blank" rel="noreferrer">
-                    {p.transaction.slice(0, 10)}…
+                    View ↗
                   </a>
                 </td>
               </tr>
@@ -152,7 +153,9 @@ function AssistantCard({
         <div>
           <h2>Agent #{a.agentTokenId}</h2>
           <p className="muted small">
-            {a.hosted ? 'Hosted connector (ChatGPT or the Claude app)' : 'Runs on its own key'}
+            {a.hosted
+              ? 'Your assistant in ChatGPT or the Claude app'
+              : 'Runs on your computer, in Claude Code or Codex'}
           </p>
         </div>
         <div className="badges">

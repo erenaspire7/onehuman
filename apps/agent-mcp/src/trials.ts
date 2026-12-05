@@ -93,7 +93,12 @@ export function createTrials(config: TrialsConfig) {
               'It takes them a few seconds in their Concordium wallet, and after that other platforms using OneHuman upgrade you without asking again.'
           : `${head} If you run low, you'll get a link your human can use to unlock the bigger trial. No need to ask them yet.`
       case 'already_claimed':
-        return `${head} Your human already has the bigger trial on ${platform}, perhaps through another agent, so this account stays on the small one.`
+        return (
+          `${head} The person you are helping has already had ${platform}'s bigger trial, through ` +
+          'another assistant or account: each person gets it once per platform, so this account stays ' +
+          'on the small one. Nothing is wrong. Tell them in a sentence, so it doesn’t look like a ' +
+          'mistake; the other platforms still give you the bigger trial.'
+        )
       case 'refused': {
         if (v.reason === 'agent_not_authenticated' || v.reason === 'agent_key_missing') {
           const link = await config.setupLink()
