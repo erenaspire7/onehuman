@@ -238,6 +238,13 @@ export function createProduct({
       return { output, ...view(account) }
     },
 
+    /** For filming: spends an account's trial down to `left` credits, so a top-up can be shown. */
+    useUp(apiKey: string, left = 0): AccountView {
+      const account = find(apiKey)
+      account.spent = Math.max(account.spent, account.granted - left)
+      return view(account)
+    },
+
     /** Credits bought with a settled payment. Each transaction counts once. */
     addCredits(apiKey: string, credits: number, transaction: string): AccountView {
       const account = find(apiKey)

@@ -25,7 +25,10 @@ type App = { fetch: (request: Request) => Response | Promise<Response> }
 const REFRESH_EVERY_MS = 2000
 
 export class World extends DurableObject<Env> {
-  private ready: Promise<{ route: (origin: string, path: string) => App | null }>
+  private ready: Promise<{
+    route: (origin: string, path: string) => App | null
+    useUp: (agentTokenId: string, platform: string) => unknown
+  }>
   private save: () => Promise<void> = async () => {}
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -182,7 +185,34 @@ export class World extends DurableObject<Env> {
     }
     await this.save()
 
-    return { route }
+    /** Uses up an assistant's trial on one platform, so filming can skip to the top-up. */
+    const useUp = (agentTokenId: string, platform: string) => {
+      const product = products.find((p) => p.id === platform.toLowerCase())
+      const apiKey = [...connections.values()].find((c) => c.agentTokenId === agentTokenId)
+        ?.accounts[product?.name ?? '']
+      return product && apiKey ? product.useUp(apiKey) : null
+    }
+
+    return { route, useUp }
+  }
+
+  private async isAdmin(request: Request) {
+    const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
+    const digest = async (s: string) =>
+      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
+    const [a, b] = await Promise.all([digest(token), digest(this.env.ADMIN_KEY)])
+    return token !== '' && a.every((byte, i) => byte === b[i])
+  }
+
+  /** Admin, for filming: POST /v1/admin/use-up?agent=1419&platform=nimbus. */
+  private async useUp(request: Request): Promise<Response> {
+    if (!(await this.isAdmin(request)))
+      return Response.json({ error: 'unauthorized' }, { status: 401 })
+    const params = new URL(request.url).searchParams
+    const { useUp } = await this.ready
+    const view = useUp(params.get('agent') ?? '', params.get('platform') ?? '')
+    await this.save()
+    return view ? Response.json(view) : Response.json({ error: 'not_found' }, { status: 404 })
   }
 
   /**
@@ -191,11 +221,7 @@ export class World extends DurableObject<Env> {
    * ?connections=clear removes them too.
    */
   private async reset(request: Request): Promise<Response> {
-    const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
-    const digest = async (s: string) =>
-      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
-    const [a, b] = await Promise.all([digest(token), digest(this.env.ADMIN_KEY)])
-    if (!token || !a.every((byte, i) => byte === b[i]))
+    if (!(await this.isAdmin(request)))
       return Response.json({ error: 'unauthorized' }, { status: 401 })
     const storage = this.ctx.storage
     const keep = new URL(request.url).searchParams.get('connections') !== 'clear'
@@ -217,6 +243,7 @@ export class World extends DurableObject<Env> {
   override async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === '/v1/admin/reset' && request.method === 'POST') return this.reset(request)
+    if (url.pathname === '/v1/admin/use-up' && request.method === 'POST') return this.useUp(request)
     const { route } = await this.ready
     const app = route(url.origin, url.pathname)
     if (!app) return new Response('Not found', { status: 404 })

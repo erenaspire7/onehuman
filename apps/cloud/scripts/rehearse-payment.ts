@@ -3,7 +3,8 @@
 // Nimbus until the trial runs out, and watch it buy more credits and carry on.
 //
 // Usage: pnpm --filter @onehuman/cloud run rehearse:payment -- --connector <url> --agent <id>
-// (the connector and agent that `run rehearse` printed). Reads TEST_OWNER_SIGN_KEY and
+// (the connector and agent that `run rehearse` printed). With --fund-only, it only does the
+// person's part (cap and deposit) for --agent, so an assistant in a real chat can do the rest. Reads TEST_OWNER_SIGN_KEY and
 // BUDGET_ACCOUNT from apps/verifier/.env.
 import {
   AccountAddress,
@@ -23,11 +24,12 @@ const option = (name: string, fallback = '') => {
 }
 const CONNECTOR = option('connector')
 const AGENT = option('agent')
+const FUND_ONLY = args.includes('--fund-only')
 const WEB = new URL(CONNECTOR || 'https://onehuman.erenaspire7-xyz.workers.dev').origin
 const OWNER = process.env.TEST_OWNER_ACCOUNT ?? '4br2sLg5y6YQz4gaEduKT6MLmvJQTCpBKrLYhzkzp5Vq97js9U'
 const BUDGET = process.env.BUDGET_ACCOUNT?.trim()
 const KEY = process.env.TEST_OWNER_SIGN_KEY?.trim()
-if (!CONNECTOR || !AGENT || !BUDGET || !KEY) {
+if ((!CONNECTOR && !FUND_ONLY) || !AGENT || !BUDGET || !KEY) {
   console.error('Pass --connector and --agent; set BUDGET_ACCOUNT and TEST_OWNER_SIGN_KEY.')
   process.exit(1)
 }
@@ -92,6 +94,8 @@ const funded = await api<{ balanceMicro: number }>(
   token,
 )
 say(`Budget balance: ${funded.balanceMicro / 1e6} CCD.`)
+
+if (FUND_ONLY) process.exit(0)
 
 // ---- As the assistant ----
 say(await tool('sign_up_for_trial', { platform: 'Nimbus' }))
