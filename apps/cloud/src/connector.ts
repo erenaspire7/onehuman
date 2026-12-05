@@ -179,6 +179,10 @@ export function createConnector(deps: ConnectorDeps) {
     }
     const agentTokenId = await resolveAgent(c)
     if (!agentTokenId) return notYet(c)
+    // Vouching is part of setup: until the person has vouched (or after a pause withdrew it), the
+    // assistant hands them the one link rather than settling for the small trial.
+    if (!c.ownerAccount || !(await deps.verifier.hasPass(agentTokenId, c.ownerAccount)))
+      return notYet(c)
     return createTrials({
       platforms: deps.platforms,
       agentTokenId,
