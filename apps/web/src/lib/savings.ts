@@ -5,8 +5,9 @@ export const PRICES = {
   small: 1,
   /** The bigger trial for verified people. */
   big: 5,
-  /** What a platform pays OneHuman per verified sign-up (illustrative). */
-  fee: 0.25,
+  /** OneHuman's cut of what assistants pay a platform past the trial (illustrative).
+   * Verifying a person is free: there is no fee per sign-up. */
+  paymentCut: 0.02,
 }
 
 export interface Assumptions {
@@ -21,7 +22,7 @@ export interface Assumptions {
 export interface Outcome {
   key: 'none' | 'drip' | 'onehuman'
   name: string
-  /** Trial compute the platform pays for, plus OneHuman's fee, in dollars. */
+  /** Trial compute the platform pays for, in dollars. Verification itself is free. */
   cost: number
   /** Real users who got the full $5 trial. */
   fullTrials: number
@@ -38,7 +39,7 @@ export function compare(a: Assumptions): Outcome[] {
     {
       key: 'onehuman',
       name: 'OneHuman',
-      cost: everyone * PRICES.small + verified * (PRICES.big - PRICES.small + PRICES.fee),
+      cost: everyone * PRICES.small + verified * (PRICES.big - PRICES.small),
       fullTrials: verifiedReal,
     },
   ]

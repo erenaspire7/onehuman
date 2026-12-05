@@ -90,7 +90,7 @@ export function Savings() {
             What a platform <em>saves.</em>
           </>
         }
-        lead="A model, not measured data. Coverage, the share of your users who can verify, matters most."
+        lead="Verifying a person is free. A model, not measured data: coverage, the share of your users who can verify, matters most."
       />
       <div className="container screen">
         <section className="well panel" aria-label="The savings model">
@@ -163,6 +163,11 @@ export function Savings() {
             Against a small trial for everyone, it costs{' '}
             <strong>{money(onehuman.cost - drip.cost)}</strong> more, which buys those full trials.
           </p>
+          <p className="small muted">
+            OneHuman charges nothing to check a person. It earns a small cut (illustrative:{' '}
+            {Math.round(PRICES.paymentCut * 100)}%) of what assistants pay you over x402 once a
+            trial runs out, revenue you wouldn't get from a blocked assistant.
+          </p>
 
           <details>
             <summary>Show as a table, with the formulas</summary>
@@ -187,8 +192,8 @@ export function Savings() {
             <p className="small muted">
               No defence: everyone gets ${PRICES.big}. Small trial for all: everyone gets $
               {PRICES.small}. OneHuman: everyone gets ${PRICES.small}; verified real users, and
-              farmers with bought IDs, get ${PRICES.big - PRICES.small} more; the platform pays
-              OneHuman ${PRICES.fee.toFixed(2)} per verified sign-up (illustrative).
+              farmers with bought IDs, get ${PRICES.big - PRICES.small} more. Verifying is free, so
+              there is no fee in the sum.
             </p>
           </details>
         </section>
