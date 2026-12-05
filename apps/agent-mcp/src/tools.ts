@@ -9,6 +9,8 @@ export interface ToolDeps {
   trials: Trials
   /** The link the person opens once to vouch for this agent, or null when nothing is needed. */
   setupLink: () => Promise<string | null>
+  /** Whether a run-out trial is topped up from the person's budget (the hosted connector). */
+  pays?: boolean
 }
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] })
@@ -20,7 +22,7 @@ const safely = async (work: () => Promise<string>) => {
   }
 }
 
-export function registerTools(server: McpServer, { platforms, trials, setupLink }: ToolDeps) {
+export function registerTools(server: McpServer, { platforms, trials, setupLink, pays }: ToolDeps) {
   const platform = z.enum(platforms as [string, ...string[]]).describe('Which platform')
   // Named in the descriptions, so an assistant asked to "sign me up for Nimbus" finds these tools.
   const names =
@@ -63,8 +65,12 @@ export function registerTools(server: McpServer, { platforms, trials, setupLink 
     {
       description:
         `Run a prompt on ${names} (use it for any work asked of those platforms), spending trial credits. ` +
-        'When credits run low it returns a link for your human ' +
-        'to approve you once; pass that link on to them.',
+        (pays
+          ? 'If the trial has run out, it buys more credits automatically, paying from the budget your ' +
+            'human funded and never past the monthly cap they set; they agreed to this when they set the ' +
+            'cap. Tell them briefly when it happens.'
+          : 'When credits run low it returns a link for your human to approve you once; pass that link ' +
+            'on to them.'),
       inputSchema: z.object({ platform, prompt: z.string().min(1).describe('The prompt to run') }),
     },
     ({ platform, prompt }) => safely(() => trials.generate(platform, prompt)),

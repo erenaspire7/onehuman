@@ -344,6 +344,7 @@ export function createConnector(deps: ConnectorDeps) {
         platforms: Object.keys(deps.platforms),
         trials,
         setupLink: async () => (connection.agentTokenId ? null : setupUrl(connection)),
+        pays: Boolean(deps.payments),
       })
       return server
     })
