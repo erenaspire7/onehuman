@@ -9,6 +9,8 @@ Where things stand on 6 December 2026. The submission is due **Wednesday 9 Decem
 - [ ] Upload the demo video (unlisted YouTube works) and put its link in the submission.
 - [ ] Make the repo public.
 - [ ] Check ChatGPT can add the connector too (developer mode, no authentication). The user's task.
+- [ ] In a fresh Claude chat, check a plain request ("sign me up for an AI writing tool") finds
+      OneHuman without naming it. Then freeze the live site until submission.
 - [ ] Decide on Ragnarok as a real platform in place of Atlas (about a day across both repos).
       With three days left and the video already filmed, it likely waits until after the
       hackathon.
@@ -45,5 +47,9 @@ Where things stand on 6 December 2026. The submission is due **Wednesday 9 Decem
   connector, vouching at setup and x402 top-ups.
 - **The demo video**, 2:29, filmed live on testnet in the Claude app: voiceover and music from
   ElevenLabs, built with `pitch/build.py` (private, in `pitch/`).
+- **UX pass, 6 December:** the assistant reaches for OneHuman on plain requests and knows what each
+  platform is for; after vouching the person just says they're done; help for people without a
+  Concordium ID; the assistant tells the person whenever it pays; My assistant in plain words;
+  a second assistant on the small trial explains why.
 - **The submission answers** in `SUBMISSION.md` (private), with every CCDScan link checked on
   5 December.
