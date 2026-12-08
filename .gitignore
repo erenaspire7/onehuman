@@ -13,3 +13,6 @@ data/
 # Private: draft answers for the hackathon submission form
 SUBMISSION.md
 pitch/
+
+# Private: plain-text answers for the submission form
+submission.txt

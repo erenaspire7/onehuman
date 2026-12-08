@@ -1,21 +1,23 @@
 # Next steps
 
-Where things stand on 6 December 2026. The submission is due **Wednesday 9 December, 23:59 UTC**.
+Where things stand on 8 December 2026. **Submitted on 8 December**, ahead of the Wednesday 9 December,
+23:59 UTC deadline.
 
 **Ideas.** Features to make it better to use are in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
 
-## Left before submitting
+## Before submitting
 
-- [ ] Upload the demo video (unlisted YouTube works) and put its link in the submission.
-- [ ] Make the repo public.
+- [x] Demo video uploaded and linked in the submission (8 December).
+- [x] Repo public: https://github.com/erenaspire7/onehuman (6 December).
 - [x] ChatGPT works too (6 December), on the free plan: Plugins, Add, Add custom MCP server, no
       authentication. A plain request picked Quill and handed over the vouch link.
 - [x] In a fresh Claude chat, a plain request ("sign me up for an AI writing tool") found OneHuman
       and picked Quill without naming either (6 December). The live site is frozen until submission.
+
+## After the hackathon
+
 - [ ] Decide on Ragnarok as a real platform in place of Atlas (about a day across both repos).
-      With three days left and the video already filmed, it likely waits until after the
-      hackathon.
-- [ ] Optional: add agent #1419's two registration transactions to the CCDScan links.
+- [ ] Apply to Concordium's grants programme (see the roadmap in the README).
 - [ ] Optional: rotate the local demo platform keys (`env:init`), since they were printed in a
       terminal on 5 December.
 
